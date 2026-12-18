@@ -131,18 +131,33 @@ function findDshRoot() {
   return null
 }
 
+// v2.3.0（DSH 0.3.0-rc.4）：пакеты могут быть подняты на уровень выше пакета dsh
+// (…/node_modules/@deepseek-ai/dsh → …/node_modules/@deepseek-ai). Возвращаем каталог,
+// в котором лежат пакеты @deepseek-ai: сначала <dshRoot>/node_modules, затем соседний node_modules.
+function findDshDepsRoot(dshRoot) {
+  const candidates = [
+    path.join(dshRoot, 'node_modules', '@deepseek-ai'),
+    path.join(path.dirname(path.dirname(dshRoot)), '@deepseek-ai'),
+  ]
+  for (const c of candidates) {
+    if (fs.existsSync(c)) return c
+  }
+  return candidates[0]
+}
+
 // 从 dsh-client-ui-theme 的产物中提取权威 token 名单。
 // 权威源 = 冻结数组 BUILTIN_INSPECT_TOKENS（客户端 Theme.listTokens 暴露的正是它）。
 // 解析不出返回 null —— DSH 重构内部结构时降级为警告并要求人工复验，而非误报失败。
 function extractDshTokens(dshRoot) {
-  const p = path.join(dshRoot, 'node_modules', '@deepseek-ai', 'dsh-client-ui-theme', 'lib', 'client.js')
+  const p = path.join(findDshDepsRoot(dshRoot), 'dsh-client-ui-theme', 'lib', 'client.js')
   if (!fs.existsSync(p)) return null
   const src = fs.readFileSync(p, 'utf8')
   const start = src.indexOf('BUILTIN_INSPECT_TOKENS')
   if (start < 0) return null
   const end = src.indexOf(']);', start)
   if (end < 0) return null
-  const names = [...src.slice(start, end).matchAll(/name:\s*"(--dsw-[a-z0-9-]+)"/g)].map((m) => m[1])
+  // 0.3 собирает имена в обратных кавычках (`--dsw-…`), 0.2 — в двойных.
+  const names = [...src.slice(start, end).matchAll(/name:\s*[`"'](--dsw-[a-z0-9-]+)[`"']/g)].map((m) => m[1])
   return names.length > 0 ? names : null
 }
 
@@ -490,6 +505,7 @@ if (!baseline || !baseline.verifiedAgainst || !Array.isArray(baseline.themeToken
   if (!dshRoot) {
     warn('未检测到本机 DSH 安装 —— 跳过运行时契约比对（可用 DSH_INSTALL_ROOT 指定安装根）')
   } else {
+    const dshDeps = findDshDepsRoot(dshRoot)
     let dshVersion = null
     try { dshVersion = JSON.parse(fs.readFileSync(path.join(dshRoot, 'package.json'), 'utf8')).version } catch (e) { /* 下面统一告警 */ }
     if (!dshVersion) {
@@ -515,18 +531,30 @@ if (!baseline || !baseline.verifiedAgainst || !Array.isArray(baseline.themeToken
       }
     }
 
-    // 11.4 槽位契约（.d.ts 文本存在性；槽位消失 = 插件注册落空）
+    // 11.4 槽位契约（.d.ts / 0.3 源码文本存在性；槽位消失 = 插件注册落空）
+    // 0.3 не поставляет lib/types/*.d.ts в установке → проверяем src/*.ts; если файла нет — warn.
     const slotFiles = {
-      'settings.section': ['dsh-client-ui-settings', 'lib', 'types', 'client', 'contract', 'slots.d.ts'],
-      'tool.view.cordis': ['dsh-client-ui-cordis', 'lib', 'types', 'client', 'slots.d.ts'],
+      'settings.section': [
+        ['dsh-client-ui-settings', 'lib', 'types', 'client', 'contract', 'slots.d.ts'],
+        ['dsh-client-ui-settings', 'src', 'client', 'contract', 'slots.ts'],
+      ],
+      'tool.view.cordis': [
+        ['dsh-client-ui-cordis', 'lib', 'types', 'client', 'slots.d.ts'],
+        ['dsh-client-ui-cordis', 'src', 'client', 'slots.ts'],
+      ],
     }
     for (const slot of baseline.slots) {
-      const rel = slotFiles[slot]
-      if (!rel) {
+      const candidates = slotFiles[slot]
+      if (!candidates) {
         warn(`声明了未知槽位 ${slot}（门禁无对应契约文件，请补充核对方式）`)
         continue
       }
-      const p = path.join(dshRoot, 'node_modules', '@deepseek-ai', ...rel)
+      let rel = candidates[0]
+      let p = path.join(dshDeps, ...rel)
+      for (const cand of candidates) {
+        const cp = path.join(dshDeps, ...cand)
+        if (fs.existsSync(cp)) { rel = cand; p = cp; break }
+      }
       if (!fs.existsSync(p)) {
         warn(`槽位契约文件缺失，无法核对 ${slot}: ${rel.join('/')}`)
         continue
@@ -538,7 +566,7 @@ if (!baseline || !baseline.verifiedAgainst || !Array.isArray(baseline.themeToken
 
     // 11.5 深色挂载标记（产品是否仍按该属性切深色档）
     const attr = baseline.darkAttribute || 'data-ds-dark-theme'
-    const themeCli = path.join(dshRoot, 'node_modules', '@deepseek-ai', 'dsh-client-ui-theme', 'lib', 'client.js')
+    const themeCli = path.join(dshDeps, 'dsh-client-ui-theme', 'lib', 'client.js')
     if (fs.existsSync(themeCli)) {
       if (fs.readFileSync(themeCli, 'utf8').includes(`[${attr}]`)) ok(`深色标记仍是产品用法: body[${attr}]`)
       else fail(`DSH 主题产物中已无 [${attr}] —— 内置主题的深色档选择器会失效`)
@@ -548,7 +576,7 @@ if (!baseline || !baseline.verifiedAgainst || !Array.isArray(baseline.themeToken
 
     // 11.6 cordis 版本：DSH 实际 bundling 的 cordis 是否仍落在我们声明的 peer 范围内。
     // 这条防的是「DSH 换 cordis 大版而插件声明静默失效」——peer 范围本身不会被 npm 在此处校验。
-    const cordisPkg = path.join(dshRoot, 'node_modules', '@deepseek-ai', 'cordis', 'package.json')
+    const cordisPkg = path.join(dshDeps, 'cordis', 'package.json')
     const peerRange = (pkg.peerDependencies || {})['@deepseek-ai/cordis']
     if (!fs.existsSync(cordisPkg)) {
       warn('未找到 DSH bundling 的 @deepseek-ai/cordis，跳过 cordis 版本核对')
@@ -575,25 +603,37 @@ if (!baseline || !baseline.verifiedAgainst || !Array.isArray(baseline.themeToken
     //      产物里没有 PLATFORM_MODULES 这个标识符，锚点是 staticModules 的种子函数
     //      （function XX(){return{react:…,"react/jsx-runtime":…}}）。解析不出 → warn，不假装通过。
     {
-      const assetsDir = path.join(dshRoot, 'node_modules', '@deepseek-ai', 'dsh-web-frontend', 'dist', 'assets')
-      let src = null
-      try {
-        const entries = fs.readdirSync(assetsDir).filter((f) => /^index-.*\.js$/.test(f))
-        let best = null
-        for (const f of entries) {
-          const size = fs.statSync(path.join(assetsDir, f)).size
-          if (!best || size > best.size) best = { f, size }
-        }
-        if (best) src = fs.readFileSync(path.join(assetsDir, best.f), 'utf8')
-      } catch (e) { /* 下面统一降级 */ }
-      if (!src) {
-        warn('无法读取 dsh-web-frontend 入口 chunk —— 跳过 11.8（客户端基座模块表）')
-      } else if (/react:[A-Za-z0-9_$]+\s*,\s*"react\/jsx-runtime":/.test(src)) {
-        ok('客户端基座模块表仍含 react + react/jsx-runtime（dsh.client.external 留空仍正确）')
-      } else if (/"react-dom":/.test(src)) {
-        fail('客户端基座模块表已不含 react —— dsh.client.external 留空失效，客户端半 require("react") 会拿不到模块')
+      // 0.3: React поставляет dynamic-ряд @deepseek-ai/dsh-client-ui-react (immediately:true)
+      // через provides:{"react":…,"react/jsx-runtime":…} в lib/client.js.
+      const reactCli = path.join(dshDeps, 'dsh-client-ui-react', 'lib', 'client.js')
+      let reactProvides = null
+      if (fs.existsSync(reactCli)) {
+        try { reactProvides = fs.readFileSync(reactCli, 'utf8') } catch (e) { /* ниже деградация */ }
+      }
+      if (reactProvides !== null && /"react"\s*:\s*require/.test(reactProvides) && /"react\/jsx-runtime"\s*:\s*require/.test(reactProvides)) {
+        ok('客户端模块表仍含 react + react/jsx-runtime (dsh-client-ui-react.provides; dsh.client.external 留空仍正确)')
       } else {
-        warn('无法在入口 chunk 中定位客户端基座模块表 —— 内部结构可能已变，请人工核对 react 仍在基座')
+        // 0.2 (legacy layout): статическая таблица в入口 chunk.
+        const assetsDir = path.join(dshDeps, 'dsh-web-frontend', 'dist', 'assets')
+        let src = null
+        try {
+          const entries = fs.readdirSync(assetsDir).filter((f) => /^index-.*\.js$/.test(f))
+          let best = null
+          for (const f of entries) {
+            const size = fs.statSync(path.join(assetsDir, f)).size
+            if (!best || size > best.size) best = { f, size }
+          }
+          if (best) src = fs.readFileSync(path.join(assetsDir, best.f), 'utf8')
+        } catch (e) { /* 下面统一降级 */ }
+        if (!src) {
+          warn('无法读取 dsh-web-frontend 入口 chunk / dsh-client-ui-react —— 跳过 11.8（客户端基座模块表）')
+        } else if (/react:[A-Za-z0-9_$]+\s*,\s*"react\/jsx-runtime":/.test(src)) {
+          ok('客户端基座模块表仍含 react + react/jsx-runtime（dsh.client.external 留空仍正确）')
+        } else if (/"react-dom":/.test(src)) {
+          fail('客户端基座模块表已不含 react —— dsh.client.external 留空失效，客户端半 require("react") 会拿不到模块')
+        } else {
+          warn('无法在入口 chunk 中定位客户端基座模块表 —— 内部结构可能已变，请人工核对 react 仍在基座')
+        }
       }
     }
 
@@ -602,8 +642,8 @@ if (!baseline || !baseline.verifiedAgainst || !Array.isArray(baseline.themeToken
     //      规则若翻转（例如 ctx.get 也要声明），插件不会编译失败，而是**静默拿不到服务** —— 必须门禁守住。
     //      另核对 tool.view.cordis 仍只接受 key:"self"（我们的注册依赖这个唯一值）。
     {
-      const clientRunner = path.join(dshRoot, 'node_modules', '@deepseek-ai', 'dsh-cordis-client-runner', 'lib', 'client.js')
-      const hostGuard = path.join(dshRoot, 'node_modules', '@deepseek-ai', 'dsh-cordis-host-runner', 'lib', 'types', 'guard.js')
+      const clientRunner = path.join(dshDeps, 'dsh-cordis-client-runner', 'lib', 'client.js')
+      const hostGuard = path.join(dshDeps, 'dsh-cordis-host-runner', 'lib', 'types', 'guard.js')
       const anchors = [
         [clientRunner, 'Object.keys(ctx.fiber.inject)', '客户端 Guard 读取 fiber.inject 声明'],
         [clientRunner, 'ctx.get(name)', '客户端 Guard 的 ctx.get 免声明路径'],
@@ -627,21 +667,27 @@ if (!baseline || !baseline.verifiedAgainst || !Array.isArray(baseline.themeToken
     //      这里提前拦掉声明漂移，不与人工复验冲突，也不假装已经覆盖运行时。
     {
       const checks = [
-        ['dsh-fs', path.join('lib', 'types', 'index.d.ts'), /abstract writeText\(target: FsTarget, content: string, expected\?:/, 'fs.writeText 5 参签名'],
-        ['dsh-shell', path.join('lib', 'types', 'index.d.ts'), /abstract resolve\(/, 'shell.resolve(request)'],
-        ['dsh-shell', path.join('lib', 'types', 'index.d.ts'), /abstract execute\(/, 'shell.execute(spec)'],
-        ['dsh-host-webserver', path.join('lib', 'types', 'index.d.ts'), /interface WebRoute\b/, 'webServer WebRoute 形状'],
+        ['dsh-fs', [path.join('lib', 'types', 'index.d.ts'), path.join('src', 'index.ts')], /abstract writeText\(\s*target: FsTarget,\s*content: string,\s*expected\?:/, 'fs.writeText 5 参签名'],
+        ['dsh-shell', [path.join('lib', 'types', 'index.d.ts'), path.join('src', 'index.ts')], /abstract resolve\(/, 'shell.resolve(request)'],
+        ['dsh-shell', [path.join('lib', 'types', 'index.d.ts'), path.join('src', 'index.ts')], /abstract execute\(/, 'shell.execute(spec)'],
+        ['dsh-host-webserver', [path.join('lib', 'types', 'index.d.ts'), path.join('src', 'index.ts')], /interface WebRoute\b/, 'webServer WebRoute 形状'],
       ]
-      for (const [pkgName, rel, re, label] of checks) {
-        const p = path.join(dshRoot, 'node_modules', '@deepseek-ai', pkgName, rel)
+      for (const [pkgName, rels, re, label] of checks) {
+        let rel = rels[0]
+        let p = path.join(dshDeps, pkgName, rel)
+        for (const cand of rels) {
+          const cp = path.join(dshDeps, pkgName, cand)
+          if (fs.existsSync(cp)) { rel = cand; p = cp; break }
+        }
         if (!fs.existsSync(p)) { warn(`未找到 ${pkgName}/${rel} —— 跳过核对（${label}）`); continue }
         if (re.test(fs.readFileSync(p, 'utf8'))) ok(`host 服务形状在: ${label}`)
         else warn(`host 服务形状疑似变化（${label}）—— 请人工核对 ${pkgName}/${rel}`)
       }
       // shell 服务仍不得有 run()（v2.1.3 修掉的死分支，本项目只用 resolve() + execute().result()）
-      const shellTypes = path.join(dshRoot, 'node_modules', '@deepseek-ai', 'dsh-shell', 'lib', 'types', 'index.d.ts')
+      let shellTypes = path.join(dshDeps, 'dsh-shell', 'lib', 'types', 'index.d.ts')
+      if (!fs.existsSync(shellTypes)) shellTypes = path.join(dshDeps, 'dsh-shell', 'src', 'index.ts')
       if (fs.existsSync(shellTypes)) {
-        if (/\brun\s*\(/.test(fs.readFileSync(shellTypes, 'utf8'))) warn('dsh-shell 的 .d.ts 出现 run( —— 请人工核对（本项目只用 resolve() + execute().result()）')
+        if (/\brun\s*\(/.test(fs.readFileSync(shellTypes, 'utf8'))) warn('dsh-shell 的 .d.ts/.ts 出现 run( —— 请人工核对（本项目只用 resolve() + execute().result()）')
         else ok('dsh-shell 仍无 run() 成员（只用 resolve() + execute().result()）')
       }
     }
@@ -682,7 +728,7 @@ console.log('\n12) 主题消费面契约')
   // 12.2 每个主题必须定义 DSH 实际提供的全部 --shiki-token-*
   let shikiNames = null
   if (dshRoot2) {
-    const p = path.join(dshRoot2, 'node_modules', '@deepseek-ai', 'dsh-client-ui-theme', 'lib', 'client.js')
+    const p = path.join(findDshDepsRoot(dshRoot2), 'dsh-client-ui-theme', 'lib', 'client.js')
     if (fs.existsSync(p)) {
       shikiNames = [...new Set([...fs.readFileSync(p, 'utf8').matchAll(/(--shiki-token-[a-z-]+)/g)].map((m) => m[1]))].sort()
     }

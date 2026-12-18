@@ -276,7 +276,7 @@ body[data-ds-dark-theme] {
 /* ============================================================
  * ③ 元素级精细定制（:where() 包选择器，零优先级兜底）
  *   为什么需要 !important：产品对对话 Markdown 有显式样式
- *   （._markdown_* 类规则，特异性 ≥ (0,2,x)，实测见
+ *   （新 CSS Modules 格式 `<hash>_<local>`，如 `<hash>_markdown`；实测见
  *   @deepseek-ai/dsh-web-frontend/dist/assets/index-*.css）。
  *   :where() 特异性归零后必然输给产品，因此主题身份属性必须
  *   用 !important 取胜（与源主题一致，保证视觉与原版完全一致）。
@@ -508,7 +508,7 @@ body {
  * 产品把聊天代码块渲染成 div.md-code-block > div[data-code-block-content] > pre.shiki > code > span.line，
  * 且产品自带（0.2.1 → 0.2.2 逐字节未变）：._block_<hash> :where(pre){ white-space:pre-wrap; word-break:break-all }
  * ⇒ 代码块**默认换行**。上面那条 :is([class$="_markdown"], [class*="_markdown "]) pre code 只在「markdown 容器内的 code」上生效，
- * 文件预览面板 / 工具调用卡片 / 分屏等不在 _markdown_ 容器里的代码块打不中，就回落到产品换行。
+ * 文件预览面板 / 工具调用卡片 / 分屏等不在 Markdown 容器里的代码块打不中，就回落到产品换行。
  * 这里改用产品稳定的全局类名 .md-code-block 作锚点（非哈希，产品 JSX 里字面写死），
  * 把换行与断词统一压回 pre，并保留横向滚动。 */
 .md-code-block :where(pre) {
@@ -523,7 +523,7 @@ body {
 }
 /* 同一问题的另外两个视图（v2.2.2 补齐）：文件只读视图带 [data-read]、diff 视图带 [data-diff]，
  * 产品在这两套视图里对**行元素**直接声明 `white-space: pre-wrap`（[data-code-wrap=true] 时），
- * 它们既不在 `_markdown_` 容器内、也不带 `md-code-block` 类，所以上面的兜底打不中。
+ * 它们既不在 Markdown 容器内、也不带 `md-code-block` 类，所以上面的兜底打不中。
  * 锚点只用产品属性（data-read / data-diff / data-code-wrap）+ 元素名，零哈希。
  * ⚠️ 产品给了行号态一个变量钩子 —— 直接把它设成 pre，比逐层 !important 更稳。 */
 :where([data-read], [data-diff]) :where(pre) {
@@ -564,7 +564,7 @@ body {
  *    !important：产品 :not(pre)>code 显式规则（inline-flex 等），
  *    必须压过才能回到纯流式行内克隆
  * ---------------------------------------------------------- */
-/* 行内代码：产品 `._markdown_ :not(pre)>code{font-size:.875em!important}`(0,1,2)
+/* 行内代码：产品 `:is([class$="_markdown"], [class*="_markdown "]) :not(pre)>code{font-size:.875em!important}`(0,1,2)
  * 与 compact 变体 (0,2,2) 也在 !important 层面竞争 —— 双方都 !important 时比特异性，
  * 故把锚点重复三次提到 (0,3,0)（零哈希、不改变命中范围）。 */
 :is([class$="_markdown"], [class*="_markdown "]):is([class$="_markdown"], [class*="_markdown "]):is([class$="_markdown"], [class*="_markdown "]) :where(code:not(pre code), samp) {
@@ -627,7 +627,7 @@ body {
 /* ------------------------------------------------------------
  * 9. 列表：原生符号 + 分层着色（::marker，不做伪元素图形）
  *    v1.9.0 起基座/嵌套/缩进全部 markdown 限定（哨兵说明同下）；
- *    !important：产品 ._markdown_ li::marker 显式着色必须压过；
+ *    !important：产品 Markdown 容器的 `li::marker` 显式着色必须压过；
  *    ::before 屏蔽防御骨架可能注入的伪元素符号（破折号等）
  * ---------------------------------------------------------- */
 :is([class$="_markdown"], [class*="_markdown "]) :where(ul > li::before, ol > li::before) {
@@ -664,7 +664,7 @@ body {
 }
 /* 无序符号分层着色（原生 disc，仅改 marker 颜色；随 h1/h3/h5 同步）
  * 作用域收敛 v2：:is([class$="_markdown"], [class*="_markdown "]) = 产品对话 Markdown 容器的 CSS Modules
- * 稳定子串（哈希跨构建会变、"_markdown_" 前缀不变，实测构建产物中唯一）。
+ * DSH 0.3 的 CSS Modules 名为 `<hash>_<local>`，因此用 `:is([class$="_markdown"], [class*="_markdown "])` 匹配容器。
  * 规则仅命中 markdown 对话内容，设置面板等 UI 列表不再被波及；
  * 若产品未来改名则失配 → 安全退化为原生观感，无破坏 */
 :is([class$="_markdown"], [class*="_markdown "]) :where(ul > li)::marker {
@@ -756,7 +756,7 @@ body {
 /* ------------------------------------------------------------
  * 11. 引用块：左边条 + tint 衬底（L1 身份色；v1.10.0 起仅 markdown——
  *      带背景衬底的块不适用全站）
- *     !important：产品 ._markdown_ blockquote 显式样式必须压过
+ *     !important：产品 Markdown 容器的 `blockquote` 显式样式必须压过
  * ---------------------------------------------------------- */
 :is([class$="_markdown"], [class*="_markdown "]) :where(blockquote) {
   margin: 1.1em 0 !important;
