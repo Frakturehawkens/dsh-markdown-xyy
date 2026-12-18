@@ -11,7 +11,7 @@
 [![LINUX DO](https://shorturl.at/ggSqS)](https://linux.do)
 
 
-> **Форк `Frakturehawkens/dsh-markdown-xyy`.** Ветка `dsh-0.3-compat`: совместимость с DSH **0.3.0-rc.4** (обновлённые `engines.dsh`, React 19 peer, селекторы Markdown под новые имена CSS Modules, расширенная палитра токенов DSH 0.3). Оригинал: [mengnanxyyyy/dsh-markdown-xyy](https://github.com/mengnanxyyyy/dsh-markdown-xyy). Установка локального форка:
+> **Форк `Frakturehawkens/dsh-markdown-xyy` v2.3.0.** Ветка `dsh-0.3-compat`: совместимость с DSH **0.3.0-rc.4** — палитра из **68** переопределяемых цветовых токенов вместо прежних 14 (обязательные `inspectTokens` остались 14), исправления контраста и Shiki, обновлённые селекторы Markdown, `read`/`diff` и `CodeBanner` для нового DOM. Оригинал: [mengnanxyyyy/dsh-markdown-xyy](https://github.com/mengnanxyyyy/dsh-markdown-xyy). Установка локального форка:
 >
 > ```bash
 > dsh plugin --profile web add file:D:/DSH%20Workspace/themesplugins/dsh-markdown-xyy
@@ -93,9 +93,9 @@ dsh plugin --profile desktop add dsh-markdown-xyy
 ```
 你是 CSS 主题专家。这是 DSH 对话 Markdown 主题的完整 CSS，文件结构不能破坏：
 [把编辑器里的整段 CSS 粘贴到这里]
-帮我改成「赛博朋克」风：① 把 --mdvr-accent 和各处 --dsw-alias-* token 改成霓虹紫+电光青
+帮我改成「赛博朋克」风：① 把 --mdvr-accent 和现有的 --dsw-alias-* / --dsw-specific-* token 改成霓虹紫+电光青
 ② 背景改深黑 ③ 代码块加霓虹描边。保持三段式结构（body / body[data-ds-dark-theme] /
-:where()）和全部变量名：只改值、不动名单，输出完整 CSS 让我直接粘贴回编辑器保存。
+:where()）和全部变量名：保持现有变量名与浅深双档，不新增 static token；若以内置主题为底子，保留其 68 个 theme token 和 14 个 inspect token，输出完整 CSS 让我直接粘贴回编辑器保存。
 ```
 
 4. 把 AI 返回的完整 CSS 粘贴回编辑器 →「💾 保存」→ 新主题立刻出现在列表可选用（保存前插件会做 CSS 语法校验，不过会拒绝并提示原因）。
@@ -104,11 +104,11 @@ dsh plugin --profile desktop add dsh-markdown-xyy
 
 - 主题 = 三段式 CSS：① 浅色档 `body {…}` ② 深色档 `body[data-ds-dark-theme] {…}` ③ 元素定制 `:where()`。参考内置 `plugin/assets/themes/strawberry-mocha.css`（全注释的标准参考实现）；
 - 放文件即新主题：复制成 `~/.dsh/web-themes-xyy/<你的名字>.css`（Windows：`%USERPROFILE%\.dsh\web-themes-xyy\<你的名字>.css`）→ 设置页「🔄 刷新用户主题」；
-- 90% 的换肤效果来自几个关键变量（完整契约见 [docs/variables.md](docs/variables.md)）：
-  - `--dsw-alias-bg-base` / `--dsw-alias-bg-layer-1` … 背景与表面层次
-  - `--dsw-alias-brand-primary` 品牌 / 强调主色
-  - `--mdvr-accent` 主题强调色、`--mdvr-link-*` 链接、`--mdvr-code-*` 代码、`--hl-*` 语法高亮
-
+- 四个内置主题各使用 68 个 DSH `themeTokens`（其中包含 14 个必需的 `inspectTokens`），浅色和深色块必须同集；用户主题可按需选择变量，但不得声明 `--dsw-static-*`。完整契约见 [docs/variables.md](docs/variables.md)：
+  - `--dsw-alias-bg-base` / `--dsw-alias-bg-layer-1/2/3`、`bg-module-platform`、`card-fill*`：背景与表面层次
+  - `--dsw-alias-brand-primary` / `link` / `border-*` / `interactive-bg-*` / `button-*`：品牌、链接、边框与交互色
+  - `--dsw-alias-label-*` / `state-*` / `markdown-*` / `tooltip-*` / `scrollbar-*` / `--dsw-menu-surface-fill`：文字、状态、Markdown、浮层与滚动条
+  - `--mdvr-accent` 主题强调色、`--mdvr-link*` 链接、`--mdvr-code-*` 代码、`--hl-*` / `--shiki-token-*` 语法高亮
 完整规范：[docs/themes.md](docs/themes.md)｜变量契约：[docs/variables.md](docs/variables.md)
 
 ## 项目结构
@@ -146,7 +146,7 @@ dsh-markdown-xyy/
 | --- | --- |
 | [docs/architecture.md](docs/architecture.md) | 架构：双半分工 / 版本模型 / 主题管线 / 双通道 |
 | [docs/themes.md](docs/themes.md) | 主题系统规范：能力边界 / 文件格式 / 用户主题 |
-| [docs/variables.md](docs/variables.md) | 变量契约：L0 平台 token / L1 身份色 / L2 常量 / L3 旋钮 |
+| [docs/variables.md](docs/variables.md) | 变量契约：DSH inspect/token 平台变量 / L1 身份色 / L2 常量 / L3 旋钮 |
 | [docs/capabilities.md](docs/capabilities.md) | 能力清单与路线图 |
 | [docs/development.md](docs/development.md) | 开发与发布流程（一次迭代 = 一个 Package） |
 | [docs/platform.md](docs/platform.md) | 跨平台与 Desktop 兼容：资源引用链路 / 支持矩阵 / 验证清单 |

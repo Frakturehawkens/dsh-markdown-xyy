@@ -76,16 +76,17 @@ Plugin（稳定实例，pluginId）
 
 ## 6. 主题管线（文件即主题）
 
-1. 在 `plugin/assets/themes/`（内置）或 `<DSH_HOME>/web-themes-xyy/`（用户）新建/修改 `.css`：浅色写 `body { ... }`、深色写 `body[data-ds-dark-theme] { ... }`，14 个 `--dsw-alias-*` 与 `--mdvr-*` 变量定义在文件内（契约见 `docs/variables.md`）。
+1. 在 `plugin/assets/themes/`（内置）或 `<DSH_HOME>/web-themes-xyy/`（用户）新建/修改 `.css`：浅色写 `body { ... }`、深色写 `body[data-ds-dark-theme] { ... }`。四个内置主题各定义 68 个 DSH `themeTokens`（其中包含 14 个必需的 `inspectTokens`）与 `--mdvr-*` 变量；用户主题可按需选择 DSH 颜色 token，但禁止 `--dsw-static-*`（契约见 `docs/variables.md`）。
 2. 内置主题需要在 `plugin/src/client.core.js` 的 `THEME_META` 注册显示名/描述/双档色板，并运行 `node scripts/build-client.js`（用户主题自动出现在列表，无需注册）。
 3. 改文件后刷新页面即生效（Host 每次 RPC 从文件读取）。
 4. 需要发布新版本时按 `docs/development.md` 走完整迭代流程。
 
 ## 7. 排版策略
 
-- 对话 Markdown 排版由**产品 `._markdown_*` 规则兜底**；主题只在自己的 ③ 元素定制段用 `:where()` 做增量覆盖——`:where()` 零优先级，产品显式样式天然胜出，只有「裸语义元素」吃到主题排版，副作用最小化；需要覆盖产品显式样式时按需 `!important`（内置主题 ③ 段即如此）。
+- 对话 Markdown 排版由 DSH 0.3 的 `<hash>_<local>` 容器规则兜底，主题通过 `:is([class$="_markdown"], [class*="_markdown "])` 限定自己的 ③ 元素定制段；`:where()` 零优先级，产品显式样式天然胜出，只有「裸语义元素」吃到主题排版，副作用最小化；需要覆盖产品显式样式时按需 `!important`（内置主题 ③ 段即如此）。
+- ReadBlock/DiffBlock 的行与内容使用 CSS Module `*_line` / `*_content`，不依赖 `pre/code`；CodeBanner 的 fallback 语言标签使用 `div[class$="_infostring"]` / `div[class*="_infostring "]`，实际聊天的 `CodeToolbar` 仍使用 `span`。
 - 早期排版骨架（独立 typography.css）已废弃：由产品兜底 + 主题增量覆盖取代。
-- 颜色一律引用变量（`--dsw-alias-*` 全局 token + `--mdvr-*` 身份色），深浅自动跟随，不写死色值。
+- 颜色一律引用变量（内置主题使用 DSH `themeTokens`，用户主题可按需选择 + `--mdvr-*` 身份色），深浅自动跟随，不写死色值。
 
 ## 8. 文件职责
 
@@ -103,7 +104,7 @@ Plugin（稳定实例，pluginId）
 | `manifest/versions.json` | 版本台账持久态，每次迭代追加，packageId 在 define 后回填 |
 | `docs/architecture.md` | 本文：整体架构与职责边界 |
 | `docs/themes.md` | 主题系统规范（能力边界 / 文件格式 / 选择模型 / 新增主题） |
-| `docs/variables.md` | 统一变量契约（L0~L3 全部变量名单与默认值） |
+| `docs/variables.md` | 统一变量契约（DSH inspect/theme token 与 L1~L3 全部变量名单和默认值） |
 | `docs/capabilities.md` | 能力全景与路线图 |
 | `docs/development.md` | 贡献者开发/发布流程与快速排查 |
 | `README.md` / `README.en.md` / `AGENTS.md` / `LICENSE` | 项目说明（中/英）/ 项目记忆 / 许可证 |

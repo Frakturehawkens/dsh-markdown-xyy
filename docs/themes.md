@@ -1,22 +1,22 @@
 # 主题系统规范
 
 > 主题系统 = 插件能控制的所有 CSS 的收敛。**每套主题 = 一个独立 CSS 文件**：内置主题在 `plugin/assets/themes/*.css`（随插件打包携带），用户主题在 `<DSH_HOME>/web-themes-xyy/*.css`（Linux/macOS 默认 `~/.dsh/web-themes-xyy/`，Windows 默认 `%USERPROFILE%\.dsh\web-themes-xyy\` 即 `C:\Users\<用户名>\.dsh\web-themes-xyy\`；放文件即新主题，无需打包/升级插件）。
-> 主题文件里用到的全部变量（14 个 `--dsw-alias-*` 平台 token、`--mdvr-*` 身份色、`--hl-*` 语法高亮、L2/L3 排版常量）的名单与默认值见 `docs/variables.md`。
+> 内置主题文件里用到的全部变量（68 个 `themeTokens`，其中包含 14 个必需的 `inspectTokens`、`--mdvr-*` 身份色、`--hl-*` 语法高亮、L2/L3 排版常量）的名单与默认值见 `docs/variables.md`；用户主题可按需选择变量，但禁止声明 `--dsw-static-*`。
 
 ## 一、插件能控制什么 / 到什么程度
 
 | 层 | 内容 | 控制范围 | 程度 |
 | --- | --- | --- | --- |
-| ① 全局 token | `--dsw-alias-*` 14 个（bg 三层/overlay/边框×2/品牌/文字×2/语义×4/侧栏） | 整个应用表面、文字、边框、语义色 | 浅/深双值，全量覆盖 |
+| ① 全局 token | 内置主题：68 个 `themeTokens`（67 alias/specific + `--dsw-menu-surface-fill`，含 14 个必需的 `inspectTokens`）；用户主题按需选择 | 整个应用表面、文字、边框、语义色 | 内置主题浅/深双值，全部 68 个成对声明 |
 | ② 强调变量 | `--mdvr-*`（accent 系 5 + link 系 2 + highlight 系 2 + quote 系 2 + code/table 系 3 + 旋钮 1，共 **15 个**核心；另有标题/文本/列表/派生扩展。v2.2.0 起**不含字体**） | 排版层的全部色彩细节 | 浅/深双值 |
-| ③ 元素排版 | 对话 Markdown 排版由产品 `._markdown_*` 规则兜底，主题通过自身 ③ 段（`:where()` 零优先级 + 按需 `!important`）增量覆盖 | 所有 Markdown 元素（标题/段落/列表/代码/表格/引用/分割线/链接/高亮/选区等） | 主题 ③ 段（规则级） |
+| ③ 元素排版 | 对话 Markdown 容器使用 `:is([class$="_markdown"], [class*="_markdown "])` 匹配 DSH 0.3 的 `<hash>_<local>` 类；主题通过自身 ③ 段（`:where()` 零优先级 + 按需 `!important`）增量覆盖 | 所有 Markdown 元素（标题/段落/列表/代码/表格/引用/分割线/链接/高亮/选区等） | 主题 ③ 段（规则级） |
 | ④ 面板 UI | `plugin/assets/panel.css` + 自绘组件（版本卡片 / 主题设置页 / 主题编辑器） | 插件自有 UI | 完全控制 |
 
 ### 明确做不到（平台限制）
 
 1. **不改产品 DOM**：不能改类名、结构、属性；不能操作 `document.body` / `window`。
 2. **零优先级**：`:where()` 意味着产品显式样式永远优先，主题只兜底「裸语义元素」；要覆盖产品显式样式需按需 `!important`。
-3. **token 名单固定**：14 个 `--dsw-alias-*` 由平台 `Theme.listTokens` 决定，不可新增（新颜色只能走 `--mdvr-*` 自定义变量）。
+3. **DSH token 双级契约（四个内置主题）**：14 个 `inspectTokens` 必须保留，并包含于 68 个 `themeTokens` 中；四个内置主题的全部 68 个必须在浅色和深色块中声明。用户主题可按需选择 DSH 颜色 token，但禁止 `--dsw-static-*`；增删或重命名内置主题 token 时同步修改 `package.json` 的 `dshCompatibility.themeTokens` / `inspectTokens` 和发布门禁。
 4. **选择持久化**（v1.16.0）：选中的主题（系统自带 / 内置 / 用户）写入浏览器 `localStorage`（键 `mdvr:theme:selection`），刷新 / 新开页面 / 重启后自动恢复上次选择；多标签页经 `storage` 事件实时同步。启动恢复带校验：用户主题先拉目录再应用，读取失败保留存储下次重试、主题被删则清存储回默认；`applySelection(..., persist=false)` 只用于启动恢复路径，避免回退值污染已保存选择。存储不可用（隐私模式 / 沙箱）时静默回退会话级内存态。外观模式不重复持久化（产品 `theme.setTheme` 自带）。
 5. **无 JS 进对话流**：只能注册平台预留的座位（run 卡片、设置页、侧栏动作等）。
 
@@ -27,7 +27,7 @@
 ```css
 /* 文件头注释：主题 id / 名称 / 风格说明 / 色值来源 */
 
-/* ① 浅色档：14 个全局 token + --mdvr-* 强调变量 */
+/* ① 浅色档（内置主题示例）：68 个 DSH theme token（含 14 个 inspect token）+ --mdvr-* 强调变量 */
 body { ... }
 
 /* ② 深色档：同 ① 的深色取值 */
@@ -40,9 +40,15 @@ body[data-ds-dark-theme] { ... }
 要点：
 
 - **挂载机制与产品一致**：浅色写 `body`、深色写 `body[data-ds-dark-theme]`——产品用**属性选择器**标记深色，不是 `@media (prefers-color-scheme)`；选择器拼错则深色档完全不生效且不回退。插件样式注入晚于产品样式表，同选择器后者胜出。
-- **变量齐全性**：`--mdvr-sans` / `--mdvr-mono` / `--mdvr-mm` 是排版常量；`--mdvr-link*` / `--mdvr-highlight*` 是公共约定（链接蓝 + 琥珀高亮）；`--mdvr-accent*` / `--mdvr-quote*` / `--mdvr-code-*` / `--mdvr-table-*` 是主题身份色。变量分层（L0 → L1 → L2 → L3）与全部默认值见 `docs/variables.md`。
-- **元素作用域**：主题 ③ 段全部规则以 `[class*="_markdown_"]` 限定（产品对话 Markdown 容器的 CSS Modules 稳定子串），只影响对话内容，设置面板等 UI 不被波及；`:where()` 包裹选择器，零优先级兜底。选区 / 滚动条 / 焦点环（主题签名层）刻意保持全站生效。
-- **`!important` 的使用**：产品对对话 Markdown 有显式样式（`._markdown_*` 类规则，特异性 ≥ (0,2,x)），`:where()` 归零后必然输给产品；主题身份属性需要 `!important` 取胜（内置主题 ③ 段即如此，见注释说明）。
+- **变量齐全性**：四个内置主题的 68 个 DSH 颜色 token 在 `body` 与 `body[data-ds-dark-theme]` 中同集；14 个 inspect token 是其必需子集。用户主题可按需选择变量，但 static token 禁止声明。`--mdvr-*` 身份色与 L2/L3 常量的分层见 `docs/variables.md`。
+- **元素作用域**：DSH 0.3 的 Markdown 容器类名为 `<hash>_<local>`（例如 `GRA1Wq_markdown`），主题 ③ 段使用 `:is([class$="_markdown"], [class*="_markdown "])` 限定，只影响对话内容；`:where()` 包裹选择器，零优先级兜底。选区 / 滚动条 / 焦点环（主题签名层）刻意保持全站生效。
+- **`!important` 的使用**：产品对对话 Markdown 有显式样式（`<hash>_<local>` 类规则），`:where()` 归零后必然输给产品；主题身份属性需要 `!important` 取胜（内置主题 ③ 段即如此，见注释说明）。
+
+**DSH 0.3 的 read/diff 与代码头部选择器：**
+
+- `ReadBlock` / `DiffBlock` 现在渲染 `div/span` 和 CSS Module `*_line` / `*_content` 类，不再使用 `pre/code`。主题针对 `[data-read]` / `[data-diff]` 的行与内容设置 `white-space: pre !important`；DiffBlock 在 `data-code-wrap="true"` 时恢复 `grid-template-columns: minmax(max-content, 1fr)`，以保留横向滚动。
+- `--dsl-code-block-line-white-space: pre` 只留给 `.md-code-block` 的行号（lineNumbers）场景，不再把它当作 read/diff 的通用锚点。
+- 实际聊天的语言标签来自 `CodeToolbar` 的 `span`；fallback `CodeBanner` 的语言来自 `div[class$="_infostring"]` / `div[class*="_infostring "]`。两套结构都需要保留显式规则。
 
 ## 三、选择模型
 
@@ -81,15 +87,15 @@ body[data-ds-dark-theme] { ... }
 
 - **构建**：`node scripts/build-client.js` = 拷贝 `plugin/src/client.core.js` → `plugin/client.js` + 资产完整性检查。CSS 资产不内联，Host 运行时从文件读取。
 - **define 传输**：`node scripts/minify.js` 生成精简双半（仅删注释/折叠空白，token 流等价断言），一次传 host+client 双半；define 后 `cordis_inspect_self` 核对双半完整再 run。
-- **发布门禁**：`node scripts/check-release.js` 自动核对 MANIFEST 一致性、构建产物、资产完整性、CSS 结构闭合、内置主题浅/深双档挂载（`body` + `body[data-ds-dark-theme]`）、panel.css 的 `var(--mdvr-*)` 全部带回退。
+- **发布门禁**：`node scripts/check-release.js` 自动核对 MANIFEST 一致性、构建产物、资产完整性、CSS 结构闭合、内置主题浅/深双档挂载、panel.css 的 `var(--mdvr-*)` 全部带回退，以及四个内置主题的 DSH 0.3 14 inspect / 68 theme token 契约、164 token 色板全集、static 禁令和 README 版本表。
 - **注入与原子切换**：`applySelection(id)` 先构建目标 CSS（主题文件缺失/unavailable 时返回失败不动现状），成功插入新样式后再卸载旧样式；「系统自带」只注入 panel.css。
 - **卸载**：`ctx.effect` 持有样式表 disposer，stop/update/undefine 自动还原注入的样式。
 
 ## 七、如何新增一个主题
 
 1. 在 `plugin/assets/themes/`（内置）或 `<DSH_HOME>/web-themes-xyy/`（用户；Windows `%USERPROFILE%\.dsh\web-themes-xyy\`）新建 `.css`（复制任意主题为模板，改头注释：主题 id / 名称 / 风格说明）。
-2. 定 14 个 `--dsw-alias-*` token 的浅/深值。浅档语义色按 WCAG AA 实测值：error `#c74330` / success `#287b38` / warn `#985d00`（白底与页面底均达标）。
-   > ⚠️ **浅色分界色注意**：浅色档边框/分层底色 vs 背景的对比是灰阶差显示器的重灾区——WCAG 1.4.11 非文本要求 ≥3:1，粉调审美受约束时至少 ≥2:1 肉眼可辨。调整优先级：先改主题专属 `--mdvr-code-border` 等，再谨慎动 L0 `--dsw-alias-border-*`（会波及整个产品 UI）。
+2. **内置主题**：定 68 个 `themeTokens` 的浅/深值，并确保其中包含全部 14 个 `inspectTokens`；不要声明 `--dsw-static-*`。浅档语义色与品牌色、状态色、边框和链接按当前 DSH 0.3 研究 §5.3 的 AA 修正值设置，不能沿用早期 v2.x 的旧 hex。**用户主题**：可按需选择 DSH 颜色 token，但禁止 `--dsw-static-*`。
+    > ⚠️ **浅色分界色注意**：浅色档边框/分层底色 vs 背景的对比是灰阶差显示器的重灾区——WCAG 1.4.11 非文本要求 ≥3:1，粉调审美受约束时至少 ≥2:1 肉眼可辨。调整优先级：先改主题专属 `--mdvr-code-border` 等，再谨慎动 `--dsw-alias-border-*`（会波及整个产品 UI）。
 3. 定 accent 系变量（tint 配方：`result = round(α·A + (1−α)·S)`，浅档 α=12%、深档 α=14%）。
 4. 需要差异化元素时写 ③ 段扩展规则（`:where()` + markdown 限定；必要时 `!important`）。
 5. 内置主题在 `plugin/src/client.core.js` 的 `THEME_META` 加一行（显示名/描述/双档色板预览），然后 `node scripts/build-client.js`；用户主题自动出现在列表，无需注册。
@@ -99,6 +105,6 @@ body[data-ds-dark-theme] { ... }
 
 > v1.17.0 起插件资产 `template.css`（青瓷最小参考版）已删除，不再有独立模板资产；「完整参考」职责由**内置主题 `strawberry-mocha`（标准参考实现）**承担。
 
-- **参考实现 = `plugin/assets/themes/strawberry-mocha.css`**：全变量化 + 完整注释，演示「一个主题能改的全部内容」——① 浅色档 / 深色档：14 个全局 token（官方语义注释）+ `--mdvr-*` 变量（每个标注影响哪些元素）；② 元素级定制：全部可控元素规则（标题/段落/列表/任务框/行内代码/代码块/引用/表格/分割线/链接/粗体/高亮/删除线/上下标/kbd/图片）；③ 扩展示例：选区 / 滚动条 / 斑马纹 / 焦点可见性；④ 尾部配色速查：tint 配方、浅档语义色 AA 实测值、链接色建议、边条优先原则、深档亮度控制。（`docs/variables.md` 维护完整变量契约名单。）
+- **参考实现 = `plugin/assets/themes/strawberry-mocha.css`**：全变量化 + 完整注释，演示「一个主题能改的全部内容」——① 浅色档 / 深色档：68 个 DSH theme token（含 14 个 inspect token，官方语义注释）+ `--mdvr-*` 变量（每个标注影响哪些元素）及两档 Shiki 基色；② 元素级定制：全部可控元素规则（标题/段落/列表/任务框/行内代码/代码块/引用/表格/分割线/链接/粗体/高亮/删除线/上下标/kbd/图片）及 DSH 0.3 read/diff/CodeBanner 选择器；③ 扩展示例：选区 / 滚动条 / 斑马纹 / 焦点可见性；④ 尾部配色速查：tint 配方、浅档语义色 AA 修正值、链接色建议、边条优先原则、深档亮度控制。（`docs/variables.md` 维护完整变量契约名单。）
 - **「🆕 新建用户主题」起点（v1.17.0）**：默认取内置 `strawberry-mocha` 内容本身，可在编辑器内切换底子为任意内置主题（最大 4 选 1：猛男粉 / 钛影 / 高清晰 / 松烟墨黛）；切换 = 整体替换起步内容。底子主题未加载（极少见）时回退内联最小起步。
-- 编写主题时的硬性检查：浅色 `body` / 深色 `body[data-ds-dark-theme]`；元素定制一律 `:where()`；`--dsw-alias-*` 固定 14 个不可新增；正文对比度 ≥4.5:1。
+- 编写主题时的硬性检查：浅色 `body` / 深色 `body[data-ds-dark-theme]`；四个内置主题的 68 个 theme token 两档齐全且包含全部 14 个 inspect token、禁止 `--dsw-static-*`；用户主题可按需选择变量，同样禁止 static token；元素定制一律 `:where()`；正文对比度 ≥4.5:1。

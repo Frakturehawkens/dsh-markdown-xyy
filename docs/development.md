@@ -49,7 +49,7 @@
 | `file:/abs/path` | 本地目录依赖 = **injected dependency**（记在 `node_modules/.modules.yaml` 的 `injectedDeps`） | 真实目录 + 每个文件**硬链接** | 「原地改写」即时同步；**rename 式写入**（编辑器保存、原子写工具、`git checkout`、`pnpm install`）会换 inode ⇒ 硬链**静默断开**，该文件永久停在旧内容，其余文件仍是新的（最难查的那种「一半生效」） |
 | `link:/abs/path` | 目录软链（pnpm 直接建 symlink） | **符号链接** | 永远实时，不存在断链问题 |
 
-官方依据（DSH 0.2.2 随附文档）：`@deepseek-ai/dsh-plugin-manager/README.md` ——「Source Web and development Desktop offer `link:<absolute workspace package directory>` … Prepare the checkout with `pnpm install` and `pnpm run build`. Linked packages use that checkout's dependencies and peers; rebuilding and restarting remain necessary after code changes.」；`dsh-app-boot/README.md` 把 linked directories 列为**一等支持**的解析面（含 peer-aware 祖先查找）；`dsh-hmr/README.md` 说明 linked package 目标文件变化会在下一次 profile 重组时被替换（无需重启）。
+官方依据（早期 DSH 0.2.2 随附文档，历史来源）：`@deepseek-ai/dsh-plugin-manager/README.md` ——「Source Web and development Desktop offer `link:<absolute workspace package directory>` … Prepare the checkout with `pnpm install` and `pnpm run build`. Linked packages use that checkout's dependencies and peers; rebuilding and restarting remain necessary after code changes.」；`dsh-app-boot/README.md` 把 linked directories 列为**一等支持**的解析面（含 peer-aware 祖先查找）；`dsh-hmr/README.md` 说明 linked package 目标文件变化会在下一次 profile 重组时被替换（无需重启）。
 
 **切换（一次性）**：
 

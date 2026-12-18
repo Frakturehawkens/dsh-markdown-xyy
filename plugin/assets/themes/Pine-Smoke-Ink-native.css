@@ -97,22 +97,85 @@
  *    v1.13.4 已把 border-l1/l2 提到 2.09/2.59:1（居 2:1 之上的犟档）；新配色分界色先过对比再发布，勿直接加深共用 token。
  * ---------------------------------------------------------- */
 body {
-  /* ===== 14 个全局 token（平台固定名单，v2.1.0 起 DSH 新增 idle） ===== */
+  /* ===== 68 токенов DSH 0.3: 14 базовых + 54 новых ===== */
   --dsw-alias-bg-base: #FAF7F2;            /* 燕麦古宣米白底色 */
   --dsw-alias-bg-layer-1: #FFFFFF;         /* 卡片抬升面 */
   --dsw-alias-bg-layer-2: #F2ECE4;         /* 代码块/嵌套表面 */
   --dsw-alias-bg-overlay: #FFFFFF;         /* 浮层面板 */
   --dsw-alias-border-l1: #C1AA90;          /* 主边框（v1.13.4 提对比 1.30→2.09:1） */
-  --dsw-alias-border-l2: #AF9783;          /* 次边框（v1.13.4 提对比 1.60→2.59:1） */
+  --dsw-alias-border-l2: #938E88;          /* DSH 0.3: AA, границы контролов ≥3:1 */
   --dsw-alias-brand-primary: #B23D35;      /* 品牌主色：矿物朱砂 */
   --dsw-alias-label-primary: #24201D;      /* 主文字：深松烟焦墨 */
   --dsw-alias-label-secondary: #6E6862;    /* 次文字：暮霭淡墨 */
-  --dsw-alias-state-error-primary: #B23D35; /* 错误状态色 */
-  --dsw-alias-state-idle-primary: #9C9791; /* 非激活状态色：松烟灰（del 同色系） */
-  --dsw-alias-state-success-primary: #4A7A61; /* 成功状态色 */
-  --dsw-alias-state-warn-primary: #B87E3B; /* 警告状态色 */
+  --dsw-alias-state-error-primary: #AB3B33; /* DSH 0.3: AA */
+  --dsw-alias-state-idle-primary: #8B8681; /* DSH 0.3: AA, статус ≥3:1 */
+  --dsw-alias-state-success-primary: #406A54; /* DSH 0.3: AA */
+  --dsw-alias-state-warn-primary: #805829; /* DSH 0.3: AA */
   --dsw-specific-sidebar-fill: #F4EFEA;    /* 侧边栏底色 */
 
+  /* ===== DSH 0.3: поверхности и карточки ===== */
+  --dsw-alias-bg-layer-3: var(--mdvr-quote-bg);
+  --dsw-alias-bg-module-platform: var(--mdvr-accent-soft);
+  --dsw-alias-card-fill: var(--mdvr-accent-soft);
+  --dsw-alias-card-fill-hover: var(--mdvr-accent-fainter);
+  --dsw-alias-card-tile-fill: color-mix(in srgb, var(--mdvr-accent) 8%, transparent);
+  --dsw-specific-input-major: var(--dsw-alias-bg-layer-1);
+  --dsw-specific-bubble: var(--mdvr-accent-soft);
+  --dsw-specific-bubble-highlight: var(--mdvr-accent-fainter);
+  --dsw-specific-sidebar-nav-item-active: var(--mdvr-accent-soft);
+  --dsw-alias-bg-document-preview: var(--dsw-alias-bg-layer-1);
+  --dsw-menu-surface-fill: var(--dsw-alias-bg-overlay);
+
+  /* ===== DSH 0.3: текст и границы ===== */
+  --dsw-alias-label-tertiary: var(--dsw-alias-label-secondary);
+  --dsw-alias-label-caption: var(--dsw-alias-label-secondary);
+  --dsw-alias-label-primary-foreground: #FFFFFF;
+  --dsw-alias-label-primary-inverted: var(--dsw-alias-bg-base);
+  --dsw-alias-link: var(--mdvr-link);
+  --dsw-alias-border-l2-darkmode-thin: var(--dsw-alias-border-l2);
+  --dsw-alias-border-l3: var(--dsw-alias-border-l2);
+  --dsw-alias-border-l4: var(--dsw-alias-label-secondary);
+  --dsw-alias-border-selected: var(--dsw-alias-brand-primary);
+
+  /* ===== DSH 0.3: интерактив и кнопки ===== */
+  --dsw-alias-interactive-bg-hover: color-mix(in srgb, var(--mdvr-accent) 9%, transparent);
+  --dsw-alias-interactive-bg-active: color-mix(in srgb, var(--mdvr-accent) 14%, transparent);
+  --dsw-alias-interactive-bg-hover-solid: var(--mdvr-accent-soft);
+  --dsw-alias-interactive-bg-hover-danger: color-mix(in srgb, var(--dsw-alias-state-error-primary) 10%, transparent);
+  --dsw-alias-interactive-bg-hover-accent: color-mix(in srgb, var(--mdvr-accent) 18%, transparent);
+  --dsw-alias-button-primary-hover: color-mix(in srgb, var(--dsw-alias-brand-primary) 86%, #000);
+  --dsw-alias-button-info-fill: var(--mdvr-accent-text);
+  --dsw-alias-button-info-hover: color-mix(in srgb, var(--mdvr-accent-text) 86%, #000);
+  --dsw-alias-button-elevated-fill: var(--dsw-alias-bg-layer-1);
+  --dsw-alias-button-floating-fill: var(--dsw-alias-bg-overlay);
+  --dsw-alias-button-floating-hover: var(--dsw-alias-bg-layer-3);
+  --dsw-alias-button-ghost-active-fill: var(--mdvr-accent-soft);
+  --dsw-alias-button-ghost-active-border: var(--mdvr-accent);
+
+  /* ===== DSH 0.3: бренд и состояния ===== */
+  --dsw-alias-brand-primary-new-colorprimary-new-color: var(--mdvr-accent-text);
+  --dsw-alias-state-business-primary: var(--mdvr-accent-text);
+  --dsw-alias-state-business-tertiary: var(--mdvr-accent-soft);
+  --dsw-alias-state-warn-label: var(--dsw-alias-state-warn-primary);
+  --dsw-alias-state-error-secondary: var(--dsw-alias-state-error-primary);
+  --dsw-alias-state-success-secondary: var(--dsw-alias-state-success-primary);
+  --dsw-alias-state-warn-secondary: var(--dsw-alias-state-warn-primary);
+  --dsw-alias-state-success-tertiary: color-mix(in srgb, var(--dsw-alias-state-success-primary) 10%, var(--dsw-alias-bg-base));
+  --dsw-alias-state-warn-tertiary: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 12%, var(--dsw-alias-bg-base));
+  --dsw-alias-state-done-primary: var(--mdvr-accent-text);
+
+  /* ===== DSH 0.3: markdown, подсказки, скроллбар ===== */
+  --dsw-alias-markdown-code-block: var(--dsw-alias-bg-layer-2);
+  --dsw-alias-markdown-code-block-banner: var(--dsw-alias-bg-layer-3);
+  --dsw-alias-markdown-inline-code: var(--mdvr-inline-code-bg);
+  --dsw-alias-markdown-tag: var(--mdvr-accent-soft);
+  --dsw-alias-markdown-citation: var(--mdvr-accent-soft);
+  --dsw-alias-tooltip-bg: var(--mdvr-strong);
+  --dsw-alias-tooltip-label: var(--mdvr-check-mark);
+  --dsw-alias-scrollbar-bg-l1: color-mix(in srgb, var(--mdvr-accent) 55%, var(--dsw-alias-label-primary));
+  --dsw-alias-scrollbar-bg-l2: color-mix(in srgb, var(--mdvr-accent) 55%, var(--dsw-alias-label-primary));
+  --dsw-alias-scrollbar-hover-l1: color-mix(in srgb, var(--mdvr-accent) 65%, var(--dsw-alias-label-primary));
+  --dsw-alias-scrollbar-hover-l2: color-mix(in srgb, var(--mdvr-accent) 65%, var(--dsw-alias-label-primary));
   /* ===== 标题梯度色系（L1 身份色，浅深成对） ===== */
   --mdvr-h1: #B23D35;                      /* H1 矿物朱砂 */
   --mdvr-h2: #4A7A61;                      /* H2 竹青苔绿 */
@@ -125,7 +188,7 @@ body {
   --mdvr-strong: #1A1715;                  /* 粗体：浓焦墨 */
   --mdvr-italic: #4A7A61;                  /* 斜体：竹青 */
   --mdvr-bold-italic: #B23D35;             /* 粗斜体：朱砂 */
-  --mdvr-link: #3B728C;                    /* 链接：霁蓝 */
+  --mdvr-link: #3A7089;                    /* DSH 0.3: AA, ссылки ≥4.5:1 */
   --mdvr-link-hover: #B23D35;              /* 链接 Hover：朱砂红 */
   --mdvr-highlight: #8A4F1D;               /* 高亮字 */
   --mdvr-highlight-soft: #F7EBD9;          /* 高亮衬底（预留：暂无消费者，见 docs/variables.md §三） */
@@ -155,12 +218,14 @@ body {
 
   /* ===== 语法高亮体系（浅色） ===== */
   --hl-keyword: #4E6E85;                   /* 关键字：黛蓝 */
-  --hl-string: #4A7A61;                    /* 字符串：竹青 */
-  --hl-number: #B87E3B;                    /* 数值/布尔：沉香 */
-  --hl-property: #9C5B42;                  /* 属性/键：陶土褐 */
+  --hl-string: #46735C;                    /* DSH 0.3: AA, строки */
+  --hl-number: #8D602D;                    /* DSH 0.3: AA, числовые литералы */
+  --hl-property: #995941;                  /* DSH 0.3: AA, свойства */
   --hl-function: #B23D35;                  /* 函数：朱砂 */
-  --hl-comment: #8A857F;                   /* 注释：松烟灰 */
-  /* Shiki 语法高亮映射（v2.0.2 新增）：见 strawberry-mocha 同名注释。 */
+  --hl-comment: #6D6964;                   /* DSH 0.3: AA, комментарии */
+  /* Shiki: базовые цвета и отображение токенов. */
+  --shiki-foreground: var(--dsw-alias-label-primary);
+  --shiki-background: var(--dsw-alias-markdown-code-block);
   --shiki-token-keyword: var(--hl-keyword);
   --shiki-token-string: var(--hl-string);
   --shiki-token-string-expression: var(--hl-string);
@@ -186,22 +251,85 @@ body {
  *   选择器：body[data-ds-dark-theme]
  * ---------------------------------------------------------- */
 body[data-ds-dark-theme] {
-  /* ===== 14 个全局 token（松烟深黑水墨底，v2.1.0 起 DSH 新增 idle） ===== */
+  /* ===== 68 токенов DSH 0.3: 14 базовых + 54 новых ===== */
   --dsw-alias-bg-base: #141618;            /* 应用底色：松烟深墨冷黑 */
   --dsw-alias-bg-layer-1: #1B1E21;         /* 卡片抬升：墨核层级表面 */
   --dsw-alias-bg-layer-2: #101214;         /* 代码块深度嵌套：纯净墨底 */
   --dsw-alias-bg-overlay: #23272B;         /* 浮层面板 */
   --dsw-alias-border-l1: #2B3036;          /* 主边框：石板深灰 */
-  --dsw-alias-border-l2: #3E454D;          /* 次边框：暮云冷灰 */
+  --dsw-alias-border-l2: #666A6E;          /* DSH 0.3: AA, границы контролов ≥3:1 */
   --dsw-alias-brand-primary: #C34A42;      /* 品牌主色：矿物朱砂 */
   --dsw-alias-label-primary: #D8D6D0;      /* 主文字：宣纸冷白 */
   --dsw-alias-label-secondary: #8B9096;    /* 次文字：暮雨冷灰 */
-  --dsw-alias-state-error-primary: #C34A42; /* 错误：朱砂红 */
-  --dsw-alias-state-idle-primary: #5C6269; /* 非激活状态色：松烟冷灰（del 同色系） */
-  --dsw-alias-state-success-primary: #5E8B72; /* 成功：竹青绿 */
+  --dsw-alias-state-error-primary: #D27872; /* DSH 0.3: AA */
+  --dsw-alias-state-idle-primary: #646A71; /* DSH 0.3: AA, статус ≥3:1 */
+  --dsw-alias-state-success-primary: #729A84; /* DSH 0.3: AA */
   --dsw-alias-state-warn-primary: #C99355; /* 警告：沉香金 */
   --dsw-specific-sidebar-fill: #101214;    /* 侧栏：深邃纯墨 */
 
+  /* ===== DSH 0.3: поверхности и карточки ===== */
+  --dsw-alias-bg-layer-3: var(--mdvr-quote-bg);
+  --dsw-alias-bg-module-platform: var(--mdvr-accent-soft);
+  --dsw-alias-card-fill: var(--mdvr-accent-soft);
+  --dsw-alias-card-fill-hover: var(--mdvr-accent-fainter);
+  --dsw-alias-card-tile-fill: color-mix(in srgb, var(--mdvr-accent) 12%, transparent);
+  --dsw-specific-input-major: var(--dsw-alias-bg-layer-1);
+  --dsw-specific-bubble: var(--mdvr-accent-soft);
+  --dsw-specific-bubble-highlight: var(--mdvr-accent-fainter);
+  --dsw-specific-sidebar-nav-item-active: var(--mdvr-accent-soft);
+  --dsw-alias-bg-document-preview: var(--dsw-alias-bg-layer-1);
+  --dsw-menu-surface-fill: var(--dsw-alias-bg-overlay);
+
+  /* ===== DSH 0.3: текст и границы ===== */
+  --dsw-alias-label-tertiary: var(--dsw-alias-label-secondary);
+  --dsw-alias-label-caption: var(--dsw-alias-label-secondary);
+  --dsw-alias-label-primary-foreground: #FFFFFF; /* Pine dark: белый текст на #C34A42, 4.80:1 */
+  --dsw-alias-label-primary-inverted: var(--dsw-alias-bg-base);
+  --dsw-alias-link: var(--mdvr-link);
+  --dsw-alias-border-l2-darkmode-thin: var(--dsw-alias-border-l2);
+  --dsw-alias-border-l3: var(--dsw-alias-border-l2);
+  --dsw-alias-border-l4: var(--dsw-alias-label-secondary);
+  --dsw-alias-border-selected: var(--dsw-alias-brand-primary);
+
+  /* ===== DSH 0.3: интерактив и кнопки ===== */
+  --dsw-alias-interactive-bg-hover: color-mix(in srgb, var(--mdvr-accent) 12%, transparent);
+  --dsw-alias-interactive-bg-active: color-mix(in srgb, var(--mdvr-accent) 18%, transparent);
+  --dsw-alias-interactive-bg-hover-solid: var(--mdvr-accent-soft);
+  --dsw-alias-interactive-bg-hover-danger: color-mix(in srgb, var(--dsw-alias-state-error-primary) 14%, transparent);
+  --dsw-alias-interactive-bg-hover-accent: color-mix(in srgb, var(--mdvr-accent) 22%, transparent);
+  --dsw-alias-button-primary-hover: color-mix(in srgb, var(--dsw-alias-brand-primary) 86%, #000000);
+  --dsw-alias-button-info-fill: color-mix(in srgb, var(--mdvr-accent) 65%, var(--dsw-alias-bg-base));
+  --dsw-alias-button-info-hover: color-mix(in srgb, var(--mdvr-accent) 60%, var(--dsw-alias-bg-base));
+  --dsw-alias-button-elevated-fill: var(--dsw-alias-bg-layer-1);
+  --dsw-alias-button-floating-fill: var(--dsw-alias-bg-overlay);
+  --dsw-alias-button-floating-hover: var(--dsw-alias-bg-layer-3);
+  --dsw-alias-button-ghost-active-fill: var(--mdvr-accent-soft);
+  --dsw-alias-button-ghost-active-border: var(--mdvr-accent);
+
+  /* ===== DSH 0.3: бренд и состояния ===== */
+  --dsw-alias-brand-primary-new-colorprimary-new-color: var(--mdvr-accent-text);
+  --dsw-alias-state-business-primary: var(--mdvr-accent-text);
+  --dsw-alias-state-business-tertiary: var(--mdvr-accent-soft);
+  --dsw-alias-state-warn-label: var(--dsw-alias-state-warn-primary);
+  --dsw-alias-state-error-secondary: var(--dsw-alias-state-error-primary);
+  --dsw-alias-state-success-secondary: var(--dsw-alias-state-success-primary);
+  --dsw-alias-state-warn-secondary: var(--dsw-alias-state-warn-primary);
+  --dsw-alias-state-success-tertiary: color-mix(in srgb, var(--dsw-alias-state-success-primary) 10%, var(--dsw-alias-bg-base));
+  --dsw-alias-state-warn-tertiary: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 12%, var(--dsw-alias-bg-base));
+  --dsw-alias-state-done-primary: var(--mdvr-accent-text);
+
+  /* ===== DSH 0.3: markdown, подсказки, скроллбар ===== */
+  --dsw-alias-markdown-code-block: var(--dsw-alias-bg-layer-2);
+  --dsw-alias-markdown-code-block-banner: var(--dsw-alias-bg-layer-3);
+  --dsw-alias-markdown-inline-code: var(--mdvr-inline-code-bg);
+  --dsw-alias-markdown-tag: var(--mdvr-accent-soft);
+  --dsw-alias-markdown-citation: var(--mdvr-accent-soft);
+  --dsw-alias-tooltip-bg: var(--dsw-alias-bg-overlay);
+  --dsw-alias-tooltip-label: var(--dsw-alias-label-primary);
+  --dsw-alias-scrollbar-bg-l1: color-mix(in srgb, var(--mdvr-accent) 55%, var(--dsw-alias-label-primary));
+  --dsw-alias-scrollbar-bg-l2: color-mix(in srgb, var(--mdvr-accent) 55%, var(--dsw-alias-label-primary));
+  --dsw-alias-scrollbar-hover-l1: color-mix(in srgb, var(--mdvr-accent) 65%, var(--dsw-alias-label-primary));
+  --dsw-alias-scrollbar-hover-l2: color-mix(in srgb, var(--mdvr-accent) 65%, var(--dsw-alias-label-primary));
   /* ===== 标题梯度色系（深色） ===== */
   --mdvr-h1: #D2584E;                      /* H1 矿物朱砂红 */
   --mdvr-h2: #7AA68F;                      /* H2 竹青苔绿 */
@@ -247,9 +375,11 @@ body[data-ds-dark-theme] {
   --hl-string: #7AA68F;                    /* 字符串：竹青苔绿 */
   --hl-number: #D39E62;                    /* 数字/布尔：琥珀金 */
   --hl-property: #C9886E;                  /* 属性/键：陶土褐 */
-  --hl-function: #C34A42;                  /* 函数名：朱砂红 */
-  --hl-comment: #5C6269;                   /* 注释：松烟冷灰 */
-  /* Shiki 语法高亮映射（v2.0.2 新增，深色档）：见 strawberry-mocha 同名注释。 */
+  --hl-function: #C95D56;                  /* DSH 0.3: AA, функции */
+  --hl-comment: #7A7F85;                   /* DSH 0.3: AA, комментарии */
+  /* Shiki: базовые цвета и отображение токенов (тёмная схема). */
+  --shiki-foreground: var(--dsw-alias-label-primary);
+  --shiki-background: var(--dsw-alias-markdown-code-block);
   --shiki-token-keyword: var(--hl-keyword);
   --shiki-token-string: var(--hl-string);
   --shiki-token-string-expression: var(--hl-string);
@@ -434,14 +564,20 @@ body {
   padding: 0 !important;
   margin: 0 !important;
 }
-/* 语言标识：等宽大写小字号，强调色（v2.2.2 修正两层锚点）
-   ⚠️ 结构两次变化：0.1.6 是 div.infostring；0.2.x 起变成
-   div[data-code-block-banner] > heading 包裹层 > span（语言）/ span（标题）,
-   而且产品给**语言 span 本身**直接声明 color:label-tertiary —— 只给包裹层上色恒输（继承 < 直接声明）。
-   故：排版（字重/字号/字距/大写）挂在包裹层靠继承生效；颜色必须落到语言 span。 */
-/* 语言标签：排版与颜色都必须落在**语言 span 本身** ——
- * 挂在 heading 包裹层上会继承给同层的第二个 span（文档标题 _title_），把标题也大写缩小（v2.2.1 修）。 */
+/* Язык шапки кода в DSH 0.3: actual chat — CodeToolbar (div.heading > span.language),
+ * fallback — CodeBanner (div.infostring). Цвет и типографика задаются отдельно для каждой структуры. */
 :is([class$="_markdown"], [class*="_markdown "]) :where(.md-code-block [data-code-block-banner] > :first-child > span:first-child) {
+  color: var(--mdvr-accent) !important;
+  font-weight: 700 !important;
+  font-size: 0.75em !important;
+  letter-spacing: 0.04em !important;
+  text-transform: uppercase !important;
+}
+/* Fallback CodeBanner (без toolbar): язык в div.<hash>_infostring, а не в span — см. stale-class-audit §3B */
+:is([class$="_markdown"], [class*="_markdown "]) :where(
+  .md-code-block [data-code-block-banner] > div[class$="_infostring"],
+  .md-code-block [data-code-block-banner] > div[class*="_infostring "]
+) {
   color: var(--mdvr-accent) !important;
   font-weight: 700 !important;
   font-size: 0.75em !important;
@@ -518,24 +654,27 @@ body {
   white-space: pre !important;
   word-break: normal !important;
 }
-/* 同一问题的另外两个视图（v2.2.2 补齐）：文件只读视图带 [data-read]、diff 视图带 [data-diff]，
- * 产品在这两套视图里对**行元素**直接声明 `white-space: pre-wrap`（[data-code-wrap=true] 时），
- * 它们既不在 Markdown 容器内、也不带 `md-code-block` 类，所以上面的兜底打不中。
- * 锚点只用产品属性（data-read / data-diff / data-code-wrap）+ 元素名，零哈希。
- * ⚠️ 产品给了行号态一个变量钩子 —— 直接把它设成 pre，比逐层 !important 更稳。 */
-:where([data-read], [data-diff]) :where(pre) {
+/* DSH 0.3: ReadBlock — div.css.line > span.css.gutter + span.css.content;
+ * DiffBlock — div.css.body > div.css.line; pre/code отсутствуют.
+ * При data-code-wrap=true продукт задаёт pre-wrap на .line/.content;
+ * !important обязателен: правила продукта специфичнее. */
+/* [data-read]/[data-diff] в DSH 0.3: строки — div/span с CSS-module классами *_line / *_content, без pre/code */
+:where([data-read], [data-diff]) :where([class$="_line"], [class*="_line "]) {
   white-space: pre !important;
-  overflow-x: auto !important;
   overflow-wrap: normal !important;
   word-break: normal !important;
 }
-:where([data-read], [data-diff]) :where(pre) :where(code, code > span, code > span *) {
+:where([data-read]) :where([class$="_content"], [class*="_content "]) {
   white-space: pre !important;
+  overflow-wrap: normal !important;
   word-break: normal !important;
 }
-/* 行号态：产品用 var(--dsl-code-block-line-white-space, pre-wrap) 直接声明在行元素上，
- * 用产品自己的变量把默认值改回 pre（零特异性，不打架；[data-code-wrap=false] 时产品会覆盖成 pre，等价）。 */
-:where(.md-code-block, [data-read], [data-diff]) {
+/* DiffBlock: при data-code-wrap=true продукт меняет grid на minmax(0,1fr) — возвращаем max-content для горизонтального скролла */
+:where([data-diff][data-code-wrap="true"]) :where([class$="_body"], [class*="_body "]) {
+  grid-template-columns: minmax(max-content, 1fr) !important;
+}
+/* lineNumbers у CodeBlock (единственный потребитель переменной) */
+:where(.md-code-block) {
   --dsl-code-block-line-white-space: pre;
 }
 

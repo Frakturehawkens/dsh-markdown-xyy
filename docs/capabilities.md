@@ -17,7 +17,7 @@
 
 | # | 能力 | 状态 |
 | --- | --- | --- |
-| B1 | 全局 token 覆盖：14 个 `--dsw-alias-*` token，浅/深双套（v2.1.0 起 DSH 新增 idle） | ✅ |
+| B1 | 全局 token 覆盖：四个内置主题各使用 DSH 0.3 的 68 个 `themeTokens`（其中包含 14 个必需的 `inspectTokens`），浅/深双套、static 禁止；用户主题可按需选择 | ✅ |
 | B2 | 叠加层机制：不改基线主题，卸载即还原，同一 source 更新即整层替换（原子切换） | ✅ |
 | B3 | 主题文件化：每主题一个独立 CSS 文件（`plugin/assets/themes/*.css`），文件即主题；**内置主题 4 个**——`strawberry-mocha`（标准参考实现）+ 钛影 / 高清晰 / 墨黛，同一变量契约 100% 对齐（仅配色不同） | ✅ |
 | B4 | 设置页「主题设置」选择模型：「系统自带」默认（零干预）+ 内置/用户主题互斥单选 | ✅ |
@@ -25,17 +25,17 @@
 | B6 | 用户主题动态加载：`<DSH_HOME>/web-themes-xyy/`（Linux/macOS `~/.dsh/...`；Windows `%USERPROFILE%\.dsh\web-themes-xyy\`）放 CSS 文件即新主题（无需打包/升级插件），目录动态解析，设置页一键刷新 | ✅ |
 | B7 | 用户主题管理：🆕 新建（可选底子内置主题 4 选 1，默认 `strawberry-mocha`，起步 = 底子 CSS 整体复制，无独立模板资产）+ ✏️ 编辑（实时语法高亮 / 格式化 / 保存，事务化分块上传 + 双端 CSS 校验）；内置主题只读 | ✅ |
 | B8 | 资产文件化：内置主题 / 面板样式由 Host 运行时从文件读取，改文件刷新即生效（template.css 已删，v1.17.0） | ✅ |
-| B9 | 统一变量契约：L0 平台 token（14）→ L1 身份色（核心 17 + 扩展 + `--hl-*` 语法高亮）→ L2 排版/形状常量 + L3 旋钮，见 `docs/variables.md` | ✅ |
+| B9 | 统一变量契约：四个内置主题的 DSH inspect 14（含于 theme 68，色板全集 164）→ L1 身份色核心 15 + 扩展 + `--hl-*`/Shiki → L2 排版/形状常量 + L3 旋钮，见 `docs/variables.md` | ✅ |
 | B10 | 选择持久化（刷新/重启后保持所选主题；当前为会话级内存态，恢复默认「系统自带」） | 🔜 |
 
 ## C. Markdown 排版
 
 | # | 能力 | 状态 |
 | --- | --- | --- |
-| C1 | 排版模型：产品 `._markdown_*` 规则兜底 + 主题 ③ 段 `:where()` 增量覆盖（零优先级、副作用最小化；需覆盖产品显式样式时按需 `!important`） | ✅ |
+| C1 | 排版模型：DSH 0.3 `<hash>_<local>` Markdown scope + 主题 ③ 段 `:where()` 增量覆盖；read/diff 使用 `*_line`/`*_content`，CodeBanner 同时覆盖 CodeToolbar 与 infostring fallback | ✅ |
 | C2 | 完整元素控制清单（内置主题 ③ 段全量提供）：标题 h1~h6（阶梯字号 + 梯度颜色 + h1 主题色下划线）· 段落节奏 · 列表（原生符号分层着色 + 任务复选框）· 代码块（accent 左缎带 + 紧凑头部）· 行内代码/`kbd`（胶囊）· 表格（卡片式 + 表头 tint）· 引用（边条 + tint 衬底）· 分割线 · 链接（hover 过渡，reduced-motion 降级）· 粗体/斜体/粗斜体/删除线 · 高亮（mark）· 上下标与行内公式 · 图片 · 选区 · 滚动条 · 焦点环 | ✅ |
 | C3 | 全量颜色引用 token 变量，深浅自动跟随，无写死色值 | ✅ |
-| C4 | 代码语法高亮（shiki 等，随深浅自动切换） | 🔜 |
+| C4 | 代码语法高亮：Shiki css-variables，9 个 `--shiki-token-*` 映射及两档 `foreground/background`，随深浅自动切换 | ✅ |
 
 ## D. 开发基础设施
 
@@ -56,4 +56,3 @@
 - 主题选择持久化（刷新/重启后保持所选主题）
 - 台账落盘自动同步（Host 自动写 `manifest/versions.json`）
 - 版本对比视图（任意两版 diff 变更日志 / 配色差异）
-- 代码语法高亮（shiki 等）

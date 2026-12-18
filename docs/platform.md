@@ -2,7 +2,7 @@
 
 > 适用范围：Windows 原生、macOS、WSL2 内的 `dsh web`，以及 DeepSeek Harness **Desktop**（Electron 壳）。
 > 本文记录**资源 / 主题文件引用链路**、平台相关不变量、验证清单与已知限制；门禁第 13 节（`scripts/check-release.js`）静态守护这些不变量。
-> 事实来源：DSH 仓库 `apps/desktop/README.zh.md`、`docs/user/develop/basic/publish.zh.md`、`docs/cookbook/adding-a-settings-card.zh.md`，以及本机 DSH 安装包内 `dsh-client-modules` / `dsh-host-webserver` / `dsh-client-ui-theme` / `dsh-fs-local` / `dsh-shell` / `dsh-atomic-write` 的 README 与源码（0.2.0 实测）。
+> 事实来源：DSH 仓库 `apps/desktop/README.zh.md`、`docs/user/develop/basic/publish.zh.md`、`docs/cookbook/adding-a-settings-card.zh.md`，以及本机 DSH 安装包内相关包的 README 与源码。早期记录为 0.2.0 实测；当前兼容基线见 `package.json` 的 DSH 0.3.0-rc.4。
 
 ## 支持矩阵
 
@@ -44,7 +44,7 @@
 | --- | --- | --- |
 | 13.1 | URL → 文件路径必须 `fileURLToPath`，禁止 `URL.pathname` | `URL.pathname` 在 Windows 给出 `/C:/...`，空格/中文保留 `%20` 等编码 → 包内资产全部读不到 |
 | 13.2 | 用户主题目录优先用包装器注入的 `__MDVR_DSH_HOME__` | 依赖 `$HOME` / POSIX 形态 workspaceRoot → Windows 下目录解析失败 |
-| 13.3 | shell 服务只用 `resolve()` + `execute().result()`，禁止 `run()` | DSH 0.2.x 的 `ctx.shell` 没有 `run()`，旧探测分支一直静默失效 |
+| 13.3 | shell 服务只用 `resolve()` + `execute().result()`，禁止 `run()` | 历史 DSH 0.2.x 的 `ctx.shell` 没有 `run()`，旧探测分支一直静默失效 |
 | 13.4 | 禁止硬编码 `/home/<user>` 兜底 | 换机器 / Windows 会指向不存在的目录 |
 | 13.5 | 禁止 POSIX 专属 shell 命令（`printf` / `mkdir -p`） | Windows 执行器是 PowerShell（`dsh-pwsh-local`），命令直接失败 |
 | 13.6 | 主题 id 必须拦截 Windows 保留设备名（`con`/`nul`/`com1`…） | `con.css` 之类在 Windows 无法创建，保存报莫名错误 |
@@ -86,7 +86,7 @@ node scripts/build-client.js && node scripts/build-installed.js && node scripts/
 
 - **动态 define 通道不做资产注入**：没有 `__MDVR_PKG_ROOT__`，只能靠 `workspaceRoot` 内容探测；Windows 下若 DSH 从别处启动会找不到 `plugin/assets` → 主题列表为空（诚实降级，不再猜路径）。
 - **`DSH_HOME` 自定义时用户主题跟着迁移**：目录语义是 `<DSH_HOME>/web-themes-xyy`；默认 `~/.dsh` 下路径不变。旧自定义路径（如果曾用 `$HOME` 手建）需要自行迁移。
-- **Desktop 的 `/mdvr/api` 转发依赖 Electron 行为**：0.2.x Desktop 文档写"应用 HTTP 请求转发给已认证 Web Host"，但旧版 `dsh-host-webserver` README 描述过 `file://` + IPC fetch 桥（两者不一致）。若实测不通，需要改用平台提供的 API 桥接（届时要改 `scripts/build-installed.js` 里的 client host 桥）。
+- **Desktop 的 `/mdvr/api` 转发依赖 Electron 行为（历史限制，当前仍需实测）**：早期 0.2.x Desktop 文档写"应用 HTTP 请求转发给已认证 Web Host"，但旧版 `dsh-host-webserver` README 描述过 `file://` + IPC fetch 桥（两者不一致）。若实测不通，需要改用平台提供的 API 桥接（届时要改 `scripts/build-installed.js` 里的 client host 桥）。
 - **Desktop 恢复机制**：Host 启动失败时 Desktop 会禁用第三方 bundle；本插件 `apply` 已 try/catch，资产不可读时降级返回错误而不是抛异常，不会误触发恢复。
 - 门禁第 11 节的两条环境警告（本机 DSH 版本 / cordis 版本落后于声明基线）属正常环境差异，与跨平台无关。
 

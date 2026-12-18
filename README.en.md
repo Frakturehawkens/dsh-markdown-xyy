@@ -10,7 +10,7 @@
 [![中文](https://img.shields.io/badge/中文-README-blue.svg)](README.md)
 [![LINUX DO](https://shorturl.at/ggSqS)](https://linux.do)
 
-> **Fork `Frakturehawkens/dsh-markdown-xyy`.** Branch `dsh-0.3-compat`: DSH **0.3.0-rc.4** compatibility (updated `engines.dsh`, React 19 peer, Markdown selectors for the new CSS Modules class naming, extended DSH 0.3 token palette). Upstream: [mengnanxyyyy/dsh-markdown-xyy](https://github.com/mengnanxyyyy/dsh-markdown-xyy). Local install:
+> **Fork `Frakturehawkens/dsh-markdown-xyy` v2.3.0.** Branch `dsh-0.3-compat`: DSH **0.3.0-rc.4** compatibility — a **68-token** overridable colour palette instead of the previous 14 (the 14 mandatory `inspectTokens` remain), contrast and Shiki fixes, and updated Markdown, `read`/`diff`, and `CodeBanner` selectors for the new DOM. Upstream: [mengnanxyyyy/dsh-markdown-xyy](https://github.com/mengnanxyyyy/dsh-markdown-xyy). Local install:
 >
 > ```bash
 > dsh plugin --profile web add file:D:/DSH%20Workspace/themesplugins/dsh-markdown-xyy
@@ -94,10 +94,10 @@ A theme is essentially a **CSS file**: editing it re-skins the UI — no code ch
 You are a CSS theme expert. This is the complete CSS of a DSH conversation Markdown theme —
 keep the file structure intact:
 [paste the whole editor CSS here]
-Restyle it as "cyberpunk": ① change --mdvr-accent and the --dsw-alias-* tokens to neon
+Restyle it as "cyberpunk": ① change --mdvr-accent and the existing --dsw-alias-* / --dsw-specific-* tokens to neon
 purple + electric cyan ② make the background deep black ③ add a neon outline to code blocks.
-Keep the three-section structure (body / body[data-ds-dark-theme] / :where()) and every
-variable name: change values only, never the variable list. Output the complete CSS so I
+Keep the three-section structure (body / body[data-ds-dark-theme] / :where()) and
+variable names: keep existing names and both light/dark blocks, and add no static tokens. If starting from a built-in theme, retain its 68 themeTokens and 14 inspectTokens. Output the complete CSS so I
 can paste it straight back into the editor and save.
 ```
 
@@ -107,11 +107,11 @@ can paste it straight back into the editor and save.
 
 - A theme is a three-section CSS: ① light `body {…}` ② dark `body[data-ds-dark-theme] {…}` ③ element overrides `:where()`. See the reference implementation `plugin/assets/themes/strawberry-mocha.css` (fully commented).
 - Drop-in: save it as `~/.dsh/web-themes-xyy/<your-name>.css` (Windows: `%USERPROFILE%\.dsh\web-themes-xyy\<your-name>.css`), then click "Refresh user themes" in Settings.
-- 90% of a re-skin is a handful of key variables (full contract in [docs/variables.md](docs/variables.md)):
-  - `--dsw-alias-bg-base` / `--dsw-alias-bg-layer-1` … background & surface layers
-  - `--dsw-alias-brand-primary` brand / accent color
-  - `--mdvr-accent` theme accent, `--mdvr-link-*` links, `--mdvr-code-*` code, `--hl-*` syntax highlighting
-
+- Each built-in theme uses 68 DSH `themeTokens` (including all 14 mandatory `inspectTokens`), with matching light/dark sets. User themes may choose variables as needed but must not declare `--dsw-static-*` (full contract in [docs/variables.md](docs/variables.md)):
+  - `--dsw-alias-bg-base` / `bg-layer-1/2/3` / `bg-module-platform` / `card-fill*`: background and surface layers
+  - `--dsw-alias-brand-primary` / `link` / `border-*` / `interactive-bg-*` / `button-*`: brand, links, borders and interaction colors
+  - `--dsw-alias-label-*` / `state-*` / `markdown-*` / `tooltip-*` / `scrollbar-*` / `--dsw-menu-surface-fill`: text, states, Markdown, overlays and scrollbars
+  - `--mdvr-accent` theme accent, `--mdvr-link-*` links, `--mdvr-code-*` code, `--hl-*` / `--shiki-token-*` syntax highlighting
 Full spec: [docs/themes.md](docs/themes.md) ｜ Variable contract: [docs/variables.md](docs/variables.md)
 
 ## Project layout
@@ -149,7 +149,7 @@ dsh-markdown-xyy/
 | --- | --- |
 | [docs/architecture.md](docs/architecture.md) | Architecture: halves, version model, theme pipeline, dual channels |
 | [docs/themes.md](docs/themes.md) | Theme system: capability boundary, file format, user themes |
-| [docs/variables.md](docs/variables.md) | Variable contract: L0 tokens / L1 colors / L2 constants / L3 knobs |
+| [docs/variables.md](docs/variables.md) | Variable contract: DSH inspect/token platform variables / L1 colors / L2 constants / L3 knobs |
 | [docs/capabilities.md](docs/capabilities.md) | Capability list and roadmap |
 | [docs/development.md](docs/development.md) | Development & release flow (one iteration = one Package) |
 | [docs/platform.md](docs/platform.md) | Cross-platform & Desktop: asset chain / support matrix / verification steps |

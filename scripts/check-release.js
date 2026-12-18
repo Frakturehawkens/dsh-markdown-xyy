@@ -146,8 +146,10 @@ function findDshDepsRoot(dshRoot) {
 }
 
 // 从 dsh-client-ui-theme 的产物中提取权威 token 名单。
-// 权威源 = 冻结数组 BUILTIN_INSPECT_TOKENS（客户端 Theme.listTokens 暴露的正是它）。
-// 解析不出返回 null —— DSH 重构内部结构时降级为警告并要求人工复验，而非误报失败。
+// Извлекает авторитетный список инспектируемых токенов из артефакта dsh-client-ui-theme.
+// Источник = замороженный массив BUILTIN_INSPECT_TOKENS (его показывает инспектор встроенных тем).
+// Если разобрать не удалось — возвращает null: при рефакторинге внутренностей DSH деградируем в warn,
+// а не в ложный fail.
 function extractDshTokens(dshRoot) {
   const p = path.join(findDshDepsRoot(dshRoot), 'dsh-client-ui-theme', 'lib', 'client.js')
   if (!fs.existsSync(p)) return null
@@ -158,7 +160,25 @@ function extractDshTokens(dshRoot) {
   if (end < 0) return null
   // 0.3 собирает имена в обратных кавычках (`--dsw-…`), 0.2 — в двойных.
   const names = [...src.slice(start, end).matchAll(/name:\s*[`"'](--dsw-[a-z0-9-]+)[`"']/g)].map((m) => m[1])
-  return names.length > 0 ? names : null
+  return names.length > 0 ? [...new Set(names)].sort() : null
+}
+
+// Универсум цветовых токенов DSH 0.3: только ОБЪЯВЛЕНИЯ (`имя:`) из design-platform/base/onboarding.
+// 163 alias/specific + --dsw-menu-surface-fill = 164. Возвращает Set или null (деградация в warn).
+function extractDshThemeUniverse(dshRoot) {
+  const dir = path.join(findDshDepsRoot(dshRoot), 'dsh-client-ui-theme', 'src', 'styles')
+  const files = ['design-platform.css', 'base.css', 'onboarding.css']
+  const set = new Set()
+  for (const f of files) {
+    const p = path.join(dir, f)
+    if (!fs.existsSync(p)) return null
+    const css = stripCssComments(fs.readFileSync(p, 'utf8'))
+    for (const m of css.matchAll(/(--dsw-(?:alias|specific)-[a-z0-9-]+)\s*:/g)) set.add(m[1])
+    if (f === 'design-platform.css') {
+      for (const m of css.matchAll(/(--dsw-menu-surface-fill)\s*:/g)) set.add(m[1])
+    }
+  }
+  return set.size ? set : null
 }
 
 // 剥掉 CSS 注释（非换行字符替换为空格，保持行号不变）。
@@ -168,9 +188,26 @@ function stripCssComments(src) {
   return src.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '))
 }
 
-// 主题 CSS 实际定义的 --dsw-* 名单（排序去重；已剥注释）
+// Объявленные в теме CSS токены --dsw-* (сортировка, уникальность; комментарии вырезаны).
+// Матчим только ОБЪЯВЛЕНИЯ (`имя:`), а не ссылки var(--dsw-…): иначе токен, на который тема
+// лишь ссылается, попал бы в список «переопределённых». --dsw-menu-surface-fill не входит
+// в пространство alias/specific, поэтому перечислен отдельно.
 function extractThemeTokens(src) {
-  return [...new Set(stripCssComments(src).match(/--dsw-(?:alias|specific)-[a-z0-9-]+/g) || [])].sort()
+  return [...new Set(
+    [...stripCssComments(src).matchAll(/(--dsw-(?:alias|specific)-[a-z0-9-]+|--dsw-menu-surface-fill)\s*:/g)].map((m) => m[1]),
+  )].sort()
+}
+
+// Объявления DSH-токенов внутри конкретного блока темы (light: `body {…}`, dark: `body[data-ds-dark-theme] {…}`).
+// Блоки токенов плоские (без вложенных фигурных скобок), поэтому достаточно разобрать `селектор { тело }`.
+function extractThemeBlockDeclarations(src, selector) {
+  const css = stripCssComments(src)
+  const names = new Set()
+  for (const block of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    if (block[1].trim() !== selector) continue
+    for (const m of block[2].matchAll(/(--dsw-(?:alias|specific)-[a-z0-9-]+|--dsw-menu-surface-fill)\s*:/g)) names.add(m[1])
+  }
+  return names
 }
 
 // 极简 semver 范围匹配（零依赖门禁，不引 semver 包）。
@@ -439,16 +476,32 @@ if (!baseline || !baseline.verifiedAgainst || !Array.isArray(baseline.themeToken
   const declaredTokens = [...new Set(baseline.themeTokens)].sort()
   const declaredSet = new Set(declaredTokens)
 
-  // 11.1 内置主题 CSS 必须全量、无增补地覆盖声明名单（不依赖本机 DSH，永远检查）
+  // 11.1 Встроенные темы должны полностью и без добавок покрывать заявленный список токенов
+  //      (не зависит от локального DSH, проверяется всегда). Плюс проверка, что каждый
+  //      заявленный токен объявлен и в light-блоке `body {…}`, и в dark-блоке `body[data-ds-dark-theme] {…}`.
   for (const t of themes) {
-    const used = extractThemeTokens(fs.readFileSync(themeSrc(t), 'utf8'))
+    const src = fs.readFileSync(themeSrc(t), 'utf8')
+    const used = extractThemeTokens(src)
     const missing = declaredTokens.filter((n) => !used.includes(n))
     const extra = used.filter((n) => !declaredSet.has(n))
     if (missing.length || extra.length) {
-      fail(`${t}: 主题 token 名单 ≠ 声明基线（缺 [${missing.join(', ')}] / 多 [${extra.join(', ')}]）`)
+      fail(`${t}: тематический список token ≠ заявленной базе (не хватает [${missing.join(', ')}] / лишние [${extra.join(', ')}])`)
     } else {
-      ok(`${t} 全量覆盖声明基线 ${declaredTokens.length} 个 token`)
+      ok(`${t} полностью покрывает заявленную базу ${declaredTokens.length} токенов`)
     }
+    const light = extractThemeBlockDeclarations(src, 'body')
+    const dark = extractThemeBlockDeclarations(src, 'body[data-ds-dark-theme]')
+    const missLight = declaredTokens.filter((n) => !light.has(n))
+    const missDark = declaredTokens.filter((n) => !dark.has(n))
+    if (missLight.length || missDark.length) {
+      fail(`${t}: token объявлен не в обеих схемах (light не хватает [${missLight.join(', ')}] / dark не хватает [${missDark.join(', ')}])`)
+    } else {
+      ok(`${t}: все ${declaredTokens.length} токенов объявлены и в light-, и в dark-блоке`)
+    }
+    // 11.1b запрет переопределения --dsw-static-*: статические цвета DSH, от них зависят производные alias.
+    const statics = [...new Set([...stripCssComments(src).matchAll(/(--dsw-static-[a-z0-9-]+)\s*:/g)].map((m) => m[1]))]
+    if (statics.length) fail(`${t}: запрещено объявлять --dsw-static-*: ${statics.join(', ')}`)
+    else ok(`${t}: объявления --dsw-static-* отсутствуют`)
   }
 
   // 11.2 README 版本表：新增的声明点必须与 package.json 同步，否则又是一个静默漂移面
@@ -516,18 +569,32 @@ if (!baseline || !baseline.verifiedAgainst || !Array.isArray(baseline.themeToken
       ok(`本机 DSH 版本与基线一致: ${dshVersion}`)
     }
 
-    // 11.3 L0 token 名单：DSH 权威表 ↔ 声明基线（不一致即失败，这是最易静默漂移的契约）
+    // 11.3 token-контракт DSH 0.3: inspectTokens (14) ⊆ объявления темы ⊆ универсум DSH (164).
+    //      Раньше здесь было жёсткое равенство с 14 L0-токенами — после расширения палитры это
+    //      давало ложный fail. Теперь два независимых контракта (см. research/dsh-0.3-tokens.md §6.2).
     const dshTokens = extractDshTokens(dshRoot)
-    if (!dshTokens) {
-      warn('无法从本机 DSH 解析 BUILTIN_INSPECT_TOKENS —— 内部结构可能已变，请人工核对 token 名单')
+    const universe = extractDshThemeUniverse(dshRoot)
+    if (!dshTokens || !universe) {
+      warn('не удалось извлечь token-контракт DSH (BUILTIN_INSPECT_TOKENS / универсум объявлений) — внутренняя структура могла измениться, требуется ручная проверка')
     } else {
-      const dshSet = new Set(dshTokens)
-      const onlyDeclared = declaredTokens.filter((t) => !dshSet.has(t))
-      const onlyDsh = dshTokens.filter((t) => !declaredSet.has(t))
-      if (onlyDeclared.length || onlyDsh.length) {
-        fail(`L0 token 名单与 DSH 不一致：声明多出 [${onlyDeclared.join(', ')}] / DSH 新增 [${onlyDsh.join(', ')}]`)
+      const inspectList = Array.isArray(baseline.inspectTokens) ? baseline.inspectTokens : dshTokens
+      const inspectMissing = inspectList.filter((t) => !declaredSet.has(t))
+      const notInDsh = declaredTokens.filter((t) => !universe.has(t))
+      if (inspectMissing.length || notInDsh.length) {
+        fail(`token-контракт нарушен: объявления не покрывают inspect [${inspectMissing.join(', ')}] / вне универсума DSH [${notInDsh.join(', ')}]`)
       } else {
-        ok(`L0 token 名单与 DSH 权威表逐名一致（${dshTokens.length} 个）`)
+        ok(`token-контракт: inspect ${dshTokens.length} ⊆ themeTokens ${declaredTokens.length} ⊆ универсум DSH ${universe.size}`)
+      }
+      if (Array.isArray(baseline.inspectTokens)) {
+        const a = [...new Set(baseline.inspectTokens)].sort()
+        const b = dshTokens
+        if (a.length !== b.length || a.some((x, i) => x !== b[i])) {
+          fail(`dshCompatibility.inspectTokens ≠ BUILTIN_INSPECT_TOKENS DSH: [${a.join(', ')}] vs [${b.join(', ')}]`)
+        } else {
+          ok(`dshCompatibility.inspectTokens = BUILTIN_INSPECT_TOKENS DSH (${b.length})`)
+        }
+      } else {
+        warn('в package.json нет dshCompatibility.inspectTokens — проверено только включение inspect-токенов DSH')
       }
     }
 
@@ -851,16 +918,25 @@ console.log('\n12) 主题消费面契约')
     })
     const okPre = rules.some((x) => x.strong && x.pre && !x.code)
     const okCode = rules.some((x) => x.strong && x.code)
-    // 视图层：文件只读（[data-read]）/ diff（[data-diff]）两套视图不在 _markdown_ 容器里、也不带 md-code-block
-    const viewOk = /(\[data-read\]|\[data-diff\])[^{]*:where\(pre\)\s*\{[^}]*white-space:\s*pre\s*!important/.test(css)
+    // Окно 0.3 (аудит stale-class-audit §3): в ReadBlock/DiffBlock нет pre/code — строки это div/span
+    // с CSS-module классами *_line/*_content. Старые правила `[data-read]/[data-diff] :where(pre)` — мёртвые.
+    const oldDeadView = /:where\(\[data-read\],\s*\[data-diff\]\)\s*:where\(pre\)/.test(css)
+    const viewLineOk = /:where\(\[data-read\],\s*\[data-diff\]\)\s*:where\(\[class\$="_line"\],\s*\[class\*="_line "\]\)\s*\{[^}]*white-space:\s*pre\s*!important/.test(css)
+    const readContentOk = /:where\(\[data-read\]\)\s*:where\(\[class\$="_content"\],\s*\[class\*="_content "\]\)\s*\{[^}]*white-space:\s*pre\s*!important/.test(css)
+    const diffGridOk = /:where\(\[data-diff\]\[data-code-wrap="true"\]\)\s*:where\(\[class\$="_body"\],\s*\[class\*="_body "\]\)\s*\{[^}]*grid-template-columns:\s*minmax\(max-content,\s*1fr\)\s*!important/.test(css)
+    const viewOk = viewLineOk && readContentOk && diffGridOk && !oldDeadView
+    // Языковая метка fallback CodeBanner (без toolbar): div.<hash>_infostring; actual chat — span (проверено выше 12.6/языковым правилом).
+    const bannerOk = /\[data-code-block-banner\]\s*>\s*div\[class\$="_infostring"\]/.test(css) && /\[data-code-block-banner\]\s*>\s*div\[class\*="_infostring "\]/.test(css)
     if (!okPre) {
       fail(`${t}: .md-code-block 的 pre 缺少 white-space:pre !important —— 代码块会按产品默认（pre-wrap + break-all）自动换行`)
     } else if (!okCode) {
       fail(`${t}: .md-code-block 的 code/span 缺少 white-space:pre !important —— 行内 token 仍会换行`)
     } else if (!viewOk) {
-      fail(`${t}: 缺少 [data-read]/[data-diff] 视图的 white-space:pre !important —— 文件只读/diff 视图的代码块仍会换行`)
+      fail(`${t}: 0.3-якоря read/diff не в порядке (line=${viewLineOk}, content=${readContentOk}, diffGrid=${diffGridOk}, старое pre-правило=${oldDeadView}) — файлы/диффы всё ещё переходят на pre-wrap продукта`)
+    } else if (!bannerOk) {
+      fail(`${t}: нет fallback-правила CodeBanner для div[class$="_infostring"] — язык в шапке без toolbar потеряет стиль`)
     } else {
-      ok(`${t} 代码块不换行锚点在（md-code-block 两层 + data-read/data-diff 视图 + 行号态变量）`)
+      ok(`${t} 代码块不换行锚点在（md-code-block 两层 + 0.3 read/diff _line/_content/_body + CodeBanner infostring）`)
     }
   }
 
