@@ -3,6 +3,16 @@
   "description": "版本记录 + Markdown 对话主题排版插件",
   "entries": [
     {
+      "version": "2.3.0",
+      "packageId": "",
+      "name": "LobeUI 风格 · 主题系统",
+      "palette": "multi-theme-css",
+      "date": "2026-12-19",
+      "changes": [
+        "v2.3.0（форк Frakturehawkens, DSH 0.3.0-rc.4）：engines.dsh >=0.3.0-rc.4 <0.4.0-0，react peer ^19.3.1，cordis peer ^4.2.1；4 套内置主题的 Markdown 选择器由旧 CSS Modules 命名 _<local>_<hash> 迁移到 0.3 的 <hash>_<local>（:is([class$=\"_markdown\"], [class*=\"_markdown \"])）；verifyAgainst 0.3.0-rc.4"
+      ]
+    },
+    {
       "version": "2.2.1",
       "packageId": "",
       "name": "LobeUI 风格 · 主题系统",

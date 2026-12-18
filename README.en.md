@@ -10,6 +10,12 @@
 [![中文](https://img.shields.io/badge/中文-README-blue.svg)](README.md)
 [![LINUX DO](https://shorturl.at/ggSqS)](https://linux.do)
 
+> **Fork `Frakturehawkens/dsh-markdown-xyy`.** Branch `dsh-0.3-compat`: DSH **0.3.0-rc.4** compatibility (updated `engines.dsh`, React 19 peer, Markdown selectors for the new CSS Modules class naming, extended DSH 0.3 token palette). Upstream: [mengnanxyyyy/dsh-markdown-xyy](https://github.com/mengnanxyyyy/dsh-markdown-xyy). Local install:
+>
+> ```bash
+> dsh plugin --profile web add file:D:/DSH%20Workspace/themesplugins/dsh-markdown-xyy
+> ```
+
 Theming your DeepSeek Harness conversations changes one thing first: **you read faster**. A long chat can be scanned for what matters — headings, quotes, key points and code each sit where your eye expects them.
 
 The reason is simple: with the native styling, a wall of text looks flat — everything leans on default typography, and the denser the text, the easier it is to lose the thread. This plugin pulls the layers apart: key points get color, headings and quotes stand apart at a glance, code blocks and tables stop blending into the prose. Light and dark variants follow the system appearance, and the product’s default theme is never touched.
@@ -20,7 +26,7 @@ Themes only handle colors and the Markdown element styling; fonts and message sp
 
 | This project | Aligned DeepSeek Harness version |
 | :---: | :---: |
-| **v2.2.1** | **0.2.2-rc.1** |
+| **v2.3.0** | **0.3.0-rc.4** |
 
 ## Theme previews
 

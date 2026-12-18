@@ -10,6 +10,12 @@
 [![English](https://img.shields.io/badge/English-README-blue.svg)](README.en.md)
 [![LINUX DO](https://shorturl.at/ggSqS)](https://linux.do)
 
+
+> **Форк `Frakturehawkens/dsh-markdown-xyy`.** Ветка `dsh-0.3-compat`: совместимость с DSH **0.3.0-rc.4** (обновлённые `engines.dsh`, React 19 peer, селекторы Markdown под новые имена CSS Modules, расширенная палитра токенов DSH 0.3). Оригинал: [mengnanxyyyy/dsh-markdown-xyy](https://github.com/mengnanxyyyy/dsh-markdown-xyy). Установка локального форка:
+>
+> ```bash
+> dsh plugin --profile web add file:D:/DSH%20Workspace/themesplugins/dsh-markdown-xyy
+> ```
 给 DeepSeek Harness 的对话换一套主题，最直接的变化是**读得快**：长对话扫一眼就能抓到重点，标题、引述、重点、代码各归其位，不用逐行硬啃。
 
 原因很朴素 —— 原生样式下面，大段文字堆在一起是「平」的：标题、引述、重点、代码全靠默认排版撑着，字越密越抓不住主线。这个插件就是把层次拉开：重点信息上色、标题与引用一眼可分、代码块和表格不再跟正文糊成一片；浅色、深色各一套，跟随系统自动切换，也绝不破坏产品默认主题。
@@ -20,7 +26,7 @@
 
 | 本项目版本 | 对齐的 DeepSeek Harness 版本 |
 | :---: | :---: |
-| **v2.2.1** | **0.2.2-rc.1** |
+| **v2.3.0** | **0.3.0-rc.4** |
 
 ## 主题预览
 
