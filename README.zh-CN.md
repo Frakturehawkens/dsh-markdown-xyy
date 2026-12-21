@@ -1,0 +1,154 @@
+# dsh-markdown-xyy
+
+**给 DeepSeek Harness 的对话 Markdown 换上主题 —— 4 套内置主题（浅/深双档）+ 用户主题自由定义，顺带把插件迭代记成可回滚的版本台账。**
+
+[English](README.md) | [Русский](README.ru.md) | **中文**
+
+[![license](https://img.shields.io/github/license/Frakturehawkens/dsh-markdown-xyy)](LICENSE)
+[![GitHub stars](https://img.shields.io/github/stars/Frakturehawkens/dsh-markdown-xyy)](https://github.com/Frakturehawkens/dsh-markdown-xyy)
+[![LINUX DO](https://shorturl.at/ggSqS)](https://linux.do)
+
+> **本仓库是 `Frakturehawkens/dsh-markdown-xyy` fork，版本 v2.3.0，分支 `dsh-0.3-compat`。** 它带来 DeepSeek Harness **0.3.0-rc.4** 兼容性：可覆盖的配色令牌由原先的 14 个扩展为 **68 个**（14 个必需的 `inspectTokens` 保持不变），修复对比度与 Shiki，并针对新 DOM 更新 Markdown、`read`/`diff` 与 `CodeBanner` 选择器。上游：[mengnanxyyyy/dsh-markdown-xyy](https://github.com/mengnanxyyyy/dsh-markdown-xyy)。本 fork 未发布到 npm —— 请从本仓库安装（见「快速开始」）。
+
+给 DeepSeek Harness 的对话换一套主题，最直接的变化是**读得快**：长对话扫一眼就能抓到重点，标题、引述、重点、代码各归其位，不用逐行硬啃。
+
+原因很朴素 —— 原生样式下面，大段文字堆在一起是「平」的：标题、引述、重点、代码全靠默认排版撑着，字越密越抓不住主线。这个插件就是把层次拉开：重点信息上色、标题与引用一眼可分、代码块和表格不再跟正文糊成一片；浅色、深色各一套，跟随系统自动切换，也绝不破坏产品默认主题。
+
+主题只负责配色和 Markdown 元素的排版层次；字体与消息间距交给 DeepSeek Harness 自己（字体可在「设置→外观」里换成你喜欢的）。
+
+## 版本与兼容性
+
+| 本项目版本 | 对齐的 DeepSeek Harness 版本 |
+| :---: | :---: |
+| **v2.3.0** | **0.3.0-rc.4** |
+
+## 主题预览
+
+| 草莓猛男粉 `strawberry-mocha` | Cyber Titanium · 钛影 `cyber-titanium` |
+| :---: | :---: |
+| ![草莓猛男粉](screenshots/strawberry-mocha.jpg) | ![钛影](screenshots/cyber-titanium.jpg) |
+| 丝绒草莓甜点 × Catppuccin Mocha 暗夜，标准参考实现 | Space Black 空间黑 × 阳极钛紫 × 电光青 × 冷银 |
+
+| High-Vis Clarity · 高清晰 `high-vis-clarity` | 松烟墨黛 `pine-smoke-ink` |
+| :---: | :---: |
+| ![高清晰](screenshots/high-vis-clarity.jpg) | ![松烟墨黛](screenshots/pine-smoke-ink.jpg) |
+| 旧显示器 / 低色域友好：高反差冷白 × 纯天蓝 × 黄金重点 | 徽墨沉香 × 矿物朱砂 × 远山黛蓝 × 宣纸冷白 |
+
+> 预览图存放于 [screenshots/](screenshots/)，换图直接覆盖同名文件即可。
+
+## 特性
+
+- **✔️ 4 套内置主题**，每套浅色 / 深色双档，☀️ / 🌙 / 🖥️ 外观三档随系统切换
+- **✔️ 主题选择持久化**：选中的主题自动记住（localStorage），刷新、新开页面、重启后原样恢复，多标签页实时同步
+- **✔️ 用户主题即放即用**：往 `~/.dsh/web-themes-xyy/`（Windows：`%USERPROFILE%\.dsh\web-themes-xyy\`，即 `C:\Users\<用户名>\.dsh\web-themes-xyy\`）放一个 CSS 文件就是新主题，无需打包、无需升级插件
+- **✔️ 实时主题编辑器**：设置页内新建 / 编辑用户主题，语法高亮 + 一键格式化，保存前双端 CSS 校验
+- **✔️ 元素级排版增量覆盖**：`:where()` 零优先级，只兜底裸 Markdown 元素，产品显式样式永远优先
+- **✔️ 不可变版本台账**：每个迭代 = 一个不可变 Package，run 卡片内即看当前版本与完整历史，可随时回滚
+- **✔️ 常驻安装即用即走**：一条命令从本仓库的 `dsh-0.3-compat` 分支装好，进程重启不丢
+
+## 快速开始
+
+前置：一个可运行的 DeepSeek Harness 环境（`dsh web`）。本项目无运行时依赖，无需安装 npm 包。
+
+**常驻安装（推荐，重启不丢）**
+
+直接从 GitHub 安装本 fork 的 `dsh-0.3-compat` 分支：
+
+```bash
+dsh plugin --profile web add github:Frakturehawkens/dsh-markdown-xyy#dsh-0.3-compat
+```
+
+> npm registry 上的 [dsh-markdown-xyy](https://www.npmjs.com/package/dsh-markdown-xyy) 属于上游项目，面向 DeepSeek Harness 0.2.x。若使用 DeepSeek Harness 0.3.0-rc.4，请使用上面的 GitHub 安装命令。
+
+**桌面版（DSH Desktop）**：桌面版与 Web 版插件各自独立安装（Desktop 使用独立的 `desktop` profile）。可在桌面应用内的 **插件（Plugins）** 页面安装；或先在应用菜单里 **管理 dsh 命令 → 安装**，再用它执行：
+
+```bash
+dsh plugin --profile desktop add github:Frakturehawkens/dsh-markdown-xyy#dsh-0.3-compat
+```
+
+装完重启桌面应用生效，Windows 与 macOS / Linux 均适用。
+
+加载后进入 **设置 → 主题设置**：切换「系统自带」或 4 套内置主题，新建 / 编辑用户主题。
+
+## 🎨 自定义主题（让 AI 复制粘贴，3 分钟换肤）
+
+主题本质就是一个 **CSS 文件**：改它 = 换肤，无需改代码、无需升级插件，保存/放文件后刷新即生效。
+
+**方式一：让 AI 改（最快，推荐）**
+
+1. 设置 → 主题设置 →「🆕 新建用户主题」→ 选一个最接近你审美的**底子主题**（默认草莓猛男粉，顶部下拉可换钛影 / 高清晰 / 松烟墨黛）；
+2. 复制编辑器里的整段 CSS，粘贴给任意 AI（DeepSeek / ChatGPT / Claude）；
+3. 把需求发给它，例如：
+
+```
+你是 CSS 主题专家。这是 DSH 对话 Markdown 主题的完整 CSS，文件结构不能破坏：
+[把编辑器里的整段 CSS 粘贴到这里]
+帮我改成「赛博朋克」风：① 把 --mdvr-accent 和现有的 --dsw-alias-* / --dsw-specific-* token 改成霓虹紫+电光青
+② 背景改深黑 ③ 代码块加霓虹描边。保持三段式结构（body / body[data-ds-dark-theme] /
+:where()）和全部变量名：保持现有变量名与浅深双档，不新增 static token；若以内置主题为底子，保留其 68 个 theme token 和 14 个 inspect token，输出完整 CSS 让我直接粘贴回编辑器保存。
+```
+
+4. 把 AI 返回的完整 CSS 粘贴回编辑器 →「💾 保存」→ 新主题立刻出现在列表可选用（保存前插件会做 CSS 语法校验，不过会拒绝并提示原因）。
+
+**方式二：手写 / 放文件**
+
+- 主题 = 三段式 CSS：① 浅色档 `body {…}` ② 深色档 `body[data-ds-dark-theme] {…}` ③ 元素定制 `:where()`。参考内置 `plugin/assets/themes/strawberry-mocha.css`（全注释的标准参考实现）；
+- 放文件即新主题：复制成 `~/.dsh/web-themes-xyy/<你的名字>.css`（Windows：`%USERPROFILE%\.dsh\web-themes-xyy\<你的名字>.css`）→ 设置页「🔄 刷新用户主题」；
+- 四个内置主题各使用 68 个 DSH `themeTokens`（其中包含 14 个必需的 `inspectTokens`），浅色和深色块必须同集；用户主题可按需选择变量，但不得声明 `--dsw-static-*`。完整契约见 [docs/variables.md](docs/variables.md)：
+  - `--dsw-alias-bg-base` / `--dsw-alias-bg-layer-1/2/3`、`bg-module-platform`、`card-fill*`：背景与表面层次
+  - `--dsw-alias-brand-primary` / `link` / `border-*` / `interactive-bg-*` / `button-*`：品牌、链接、边框与交互色
+  - `--dsw-alias-label-*` / `state-*` / `markdown-*` / `tooltip-*` / `scrollbar-*` / `--dsw-menu-surface-fill`：文字、状态、Markdown、浮层与滚动条
+  - `--mdvr-accent` 主题强调色、`--mdvr-link*` 链接、`--mdvr-code-*` 代码、`--hl-*` / `--shiki-token-*` 语法高亮
+- 完整规范：[docs/themes.md](docs/themes.md)｜变量契约：[docs/variables.md](docs/variables.md)
+
+## 项目结构
+
+```
+dsh-markdown-xyy/
+├── README.md / README.ru.md / README.zh-CN.md  # 英文 / 俄文 / 中文 README
+├── AGENTS.md                    # 面向 Agent 贡献者的项目约定
+├── LICENSE                      # MIT
+├── package.json                 # 常驻安装包清单（main=lib/index.mjs，exports ./client）
+├── cordis.patch.yml             # dsh bundle 插件行（dsh plugin add 后挂载）
+├── screenshots/                 # 主题预览图（README 画廊）
+├── docs/                        # architecture / themes / variables / capabilities / development / platform
+├── manifest/
+│   └── versions.json            # 版本台账持久镜像
+├── lib/
+│   └── index.mjs                # 常驻安装版 Host 半（生成产物）
+├── client/
+│   └── client.js                # 常驻安装版 Client 半（__ModuleLoader__ 注册，生成产物）
+├── plugin/
+│   ├── host.js                  # Host 半源码镜像（版本台账 + 主题资产 RPC）
+│   ├── client.js                # 动态版 Client 半产物（勿手改）
+│   ├── src/client.core.js       # Client 半源码（唯一的可编辑源）
+│   └── assets/                  # panel.css / themes/（4 个内置主题）
+└── scripts/
+    ├── build-client.js          # 动态版产物构建
+    ├── build-installed.js       # 常驻版双半产物构建
+    ├── check-release.js         # 发布门禁
+    └── minify.js                # define 传输用安全精简
+```
+
+## 文档
+
+| 文档 | 内容 |
+| --- | --- |
+| [docs/architecture.md](docs/architecture.md) | 架构：双半分工 / 版本模型 / 主题管线 / 双通道 |
+| [docs/themes.md](docs/themes.md) | 主题系统规范：能力边界 / 文件格式 / 用户主题 |
+| [docs/variables.md](docs/variables.md) | 变量契约：DSH inspect/token 平台变量 / L1 身份色 / L2 常量 / L3 旋钮 |
+| [docs/capabilities.md](docs/capabilities.md) | 能力清单与路线图 |
+| [docs/development.md](docs/development.md) | 开发与发布流程（一次迭代 = 一个 Package） |
+| [docs/platform.md](docs/platform.md) | 跨平台与 Desktop 兼容：资源引用链路 / 支持矩阵 / 验证清单 |
+
+## 开发
+
+迭代流程 **改 MANIFEST → build → define → run → 验证 → tag** 见 [docs/development.md](docs/development.md)；发版前跑发布门禁：
+
+```bash
+node scripts/check-release.js
+```
+
+## 许可
+
+[MIT](LICENSE) © 2026 dsh-markdown-xyy contributors

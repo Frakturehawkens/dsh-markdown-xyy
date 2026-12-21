@@ -12,7 +12,7 @@
 //   9. packageId 唯一（v1.0.0 起的条目）
 //  10. minify 双半可在 /tmp 生成并通过语法检查（传输尺寸参考）
 //  11. DSH 兼容基线：package.json 的 dshCompatibility ↔ 本机 DSH 运行时契约 ↔ 内置主题 CSS 三方比对
-//      + README「版本与兼容性」表与 package.json 的版本一致性
+//      + README 版本表（README.md / README.ru.md / README.zh-CN.md）与 package.json 的版本一致性
 //      + DSH bundling 的 cordis 是否仍落在声明的 peerDependencies 范围内
 //      + engines.dsh（DSH 0.2.1 起安装/启动强制校验）覆盖声明基线且上界不放大版本
 //      + 客户端隐式基座模块表仍含 react（dsh.client.external 留空的前提，11.8）
@@ -291,7 +291,7 @@ function satisfiesDshRange(version, range) {
   return true
 }
 
-// 从 README 的「版本与兼容性」表提取 [项目版本, DSH 版本]（均已去掉 v 前缀）。
+// 从 README 的版本表提取 [项目版本, DSH 版本]（均已去掉 v 前缀）。
 // 锚定到指定标题后的前若干行，避免误抓文档里其他表格；解析不出返回 null。
 function extractReadmeVersions(file, heading) {
   const lines = fs.readFileSync(file, 'utf8').split('\n')
@@ -505,7 +505,13 @@ if (!baseline || !baseline.verifiedAgainst || !Array.isArray(baseline.themeToken
   }
 
   // 11.2 README 版本表：新增的声明点必须与 package.json 同步，否则又是一个静默漂移面
-  for (const [file, heading] of [['README.md', '## 版本与兼容性'], ['README.en.md', '## Versions & compatibility']]) {
+  // 三种语言各有一份完整 README：英文为主页 README.md，俄语 README.ru.md，中文 README.zh-CN.md。
+  // README.en.md 仅为旧链接保留的跳转页，不参与版本表核对。
+  for (const [file, heading] of [
+    ['README.md', '## Versions & compatibility'],
+    ['README.ru.md', '## Версии и совместимость'],
+    ['README.zh-CN.md', '## 版本与兼容性'],
+  ]) {
     const p = path.join(root, file)
     if (!fs.existsSync(p)) {
       warn(file + ' 缺失，跳过版本表核对')

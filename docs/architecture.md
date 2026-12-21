@@ -107,7 +107,7 @@ Plugin（稳定实例，pluginId）
 | `docs/variables.md` | 统一变量契约（DSH inspect/theme token 与 L1~L3 全部变量名单和默认值） |
 | `docs/capabilities.md` | 能力全景与路线图 |
 | `docs/development.md` | 贡献者开发/发布流程与快速排查 |
-| `README.md` / `README.en.md` / `AGENTS.md` / `LICENSE` | 项目说明（中/英）/ 项目记忆 / 许可证 |
+| `README.md` / `README.ru.md` / `README.zh-CN.md` / `README.en.md` / `AGENTS.md` / `LICENSE` | 项目说明（英/俄/中；`README.en.md` 为旧链接跳转页）/ 项目记忆 / 许可证 |
 | `package.json` / `cordis.patch.yml` | 常驻安装包清单 / dsh bundle 插件行（`dsh plugin add` 挂载） |
 | `lib/index.mjs` / `client/client.js` | 常驻安装版双半产物（`scripts/build-installed.js` 生成，勿手改） |
 | `screenshots/` | README 主题预览画廊图片 |

@@ -39,6 +39,9 @@
     "scripts",
     "AGENTS.md",
     "README.md",
+    "README.ru.md",
+    "README.zh-CN.md",
+    "README.en.md",
     "LICENSE"
   ],
   "dsh": {
